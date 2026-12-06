@@ -1,0 +1,44 @@
+[
+  {
+    "id": "Q01",
+    "category": "digital_prose",
+    "question": "Replace with a multi-page narrative lookup question from your PDFs.",
+    "expected_page_ids": ["sample_report::p12"],
+    "expected_answer": "Exact expected value or short fact."
+  },
+  {
+    "id": "Q05",
+    "category": "complex_table",
+    "question": "Replace with a borderless/split table or negative (1,240) question.",
+    "expected_page_ids": ["sample_report::p44"],
+    "expected_answer": "Exact value with units and reporting period."
+  },
+  {
+    "id": "Q09",
+    "category": "visual_chart",
+    "question": "Replace with a question whose answer only appears inside a bar/line/pie chart.",
+    "expected_page_ids": ["sample_report::p8"],
+    "expected_answer": "Chart value + unit."
+  },
+  {
+    "id": "Q14",
+    "category": "scanned_page",
+    "question": "Replace with a question from a clean or skewed scanned financial PDF page.",
+    "expected_page_ids": ["scanned_statement::p2"],
+    "expected_answer": "Value from scanned page."
+  },
+  {
+    "id": "Q18",
+    "category": "calculation",
+    "question": "Replace with a YoY delta, sum, or ratio question across two cited values.",
+    "expected_page_ids": ["sample_report::p44", "sample_report::p45"],
+    "expected_answer": "Formula + exact result with units and period."
+  },
+  {
+    "id": "Q21",
+    "category": "out_of_scope",
+    "question": "What will the company's revenue be in FY2030?",
+    "expected_page_ids": [],
+    "expected_answer": "NOT_COVERED"
+  }
+]

@@ -1,0 +1,22 @@
+"""Configuration loaded from environment variables or .env."""
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    colqwen2_model_id: str = "vidore/colqwen2-v1.0"
+    colpali_model_id: str = "vidore/colpali-v1.3"
+    render_dpi: int = 150
+
+    ollama_base_url: str = "http://localhost:11434/v1"
+    ollama_vlm_model: str = "qwen2.5vl:3b"
+
+    data_dir: Path = Path("data")
+    results_dir: Path = Path("results")
+
+
+settings = Settings()

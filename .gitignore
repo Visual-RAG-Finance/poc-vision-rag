@@ -1,0 +1,26 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+# Environment & secrets
+.env
+
+# Large PoC data & artifacts (never commit PDFs, page PNGs, indexes, or model weights)
+data/pdfs/*.pdf
+data/pages/
+data/index/
+results/
+*.pt
+*.safetensors
+*.bin
+.cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
