@@ -51,21 +51,24 @@ ollama pull qwen2.5vl:3b
 Put your 6–10 financial PDFs into `data/pdfs/`, then render them to PNGs:
 
 ```powershell
-uv run python -m src.indexing.render_pages --pdf-dir data/pdfs --out-dir data/pages --dpi 150
+uv run python -m src.indexing.render_pages --pdf-dir data/pdfs --out-dir data/pages --dpi 150 --skip-existing
 ```
 
-### Step 2: Index Pages with `ColQwen2` or `ColPali` (4-bit vs. FP16)
-On a **4 GB VRAM** laptop (e.g., RTX 3050), start with `4bit` and `batch-size 1`:
+### Step 2: Index Pages with `ColQwen2` (Primary) or `ColPali` (Optional)
+On a **4 GB VRAM** laptop (e.g., RTX 3050), start with `4bit`, `batch-size 1`, and a 10-page smoke test:
 
 ```powershell
-# Recommended baseline on 4 GB VRAM
-uv run python -m src.indexing.index_pages --model colqwen2 --quant 4bit --batch-size 1 --run-name colqwen2_4bit
+# Quick 10-page GPU smoke test
+uv run python -m src.indexing.index_pages --model colqwen2 --quant 4bit --batch-size 1 --max-pages 10 --run-name smoke_colqwen2_4bit
+
+# Full primary baseline on 4 GB VRAM (supports checkpointing & --resume)
+uv run python -m src.indexing.index_pages --model colqwen2 --quant 4bit --batch-size 1 --run-name colqwen2_4bit --resume
 
 # Stress-test FP16 ceiling (expected to log high VRAM or OOM on 4 GB GPUs)
-uv run python -m src.indexing.index_pages --model colqwen2 --quant fp16 --batch-size 1 --run-name colqwen2_fp16
+uv run python -m src.indexing.index_pages --model colqwen2 --quant fp16 --batch-size 1 --max-pages 20 --run-name colqwen2_fp16_probe
 
-# Compare against ColPali
-uv run python -m src.indexing.index_pages --model colpali --quant 4bit --batch-size 1 --run-name colpali_4bit
+# Optional: Compare against ColPali (requires gated Hugging Face PaliGemma license + HF_TOKEN)
+uv run python -m src.indexing.index_pages --model colpali --quant 4bit --batch-size 1 --run-name colpali_4bit --resume
 ```
 
 ### Step 3: Query & Local VLM Answer (Interactive Single Query)

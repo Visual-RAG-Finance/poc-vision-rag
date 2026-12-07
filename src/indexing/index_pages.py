@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import torch
 from PIL import Image
@@ -16,64 +18,64 @@ from src.core.model_loader import (
     ModelFamily,
     QuantMode,
     get_gpu_stats_mb,
+    is_cuda_oom_error,
     load_retriever,
     resolve_model_id,
+    unload_retriever,
 )
 
 
-def index_pages(
-    manifest_path: Path,
+def build_per_pdf_metrics(
+    indexed_pages: list[dict[str, Any]],
+    embeddings: list[torch.Tensor],
+    per_pdf_seconds: dict[str, float],
+) -> dict[str, dict[str, Any]]:
+    """Aggregate indexed page count, vectors, and indexing time per source PDF."""
+    grouped_pages: dict[str, int] = defaultdict(int)
+    grouped_vectors: dict[str, int] = defaultdict(int)
+    doc_filenames: dict[str, str] = {}
+
+    for meta, emb in zip(indexed_pages, embeddings, strict=True):
+        doc_id = meta["doc_id"]
+        grouped_pages[doc_id] += 1
+        grouped_vectors[doc_id] += int(emb.shape[0])
+        doc_filenames[doc_id] = meta.get("filename", f"{doc_id}.pdf")
+
+    per_pdf: dict[str, dict[str, Any]] = {}
+    for doc_id in grouped_pages:
+        count = grouped_pages[doc_id]
+        vecs = grouped_vectors[doc_id]
+        secs = round(per_pdf_seconds.get(doc_id, 0.0), 2)
+        per_pdf[doc_id] = {
+            "filename": doc_filenames[doc_id],
+            "pages_indexed": count,
+            "index_seconds": secs,
+            "index_minutes": round(secs / 60.0, 2),
+            "sec_per_page": round(secs / count, 3) if count else None,
+            "total_vectors": vecs,
+            "avg_vectors_per_page": round(vecs / count, 1) if count else 0.0,
+        }
+    return per_pdf
+
+
+def _save_checkpoint(
     out_dir: Path,
+    indexed_pages: list[dict[str, Any]],
+    embeddings: list[torch.Tensor],
+    per_pdf_seconds: dict[str, float],
+    *,
     model_family: ModelFamily,
+    model_id: str,
     quant: QuantMode,
     batch_size: int,
-    max_pages: int | None = None,
-    model_id_override: str | None = None,
-) -> dict:
-    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    pages: list[dict] = manifest_data["pages"]
-    if max_pages is not None:
-        pages = pages[:max_pages]
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    model_id = resolve_model_id(model_family, model_id_override)
-
-    print(f"Loading {model_family} ({model_id}) in quant={quant}...")
-    t_load = time.perf_counter()
-    model, processor, device = load_retriever(model_family, quant, model_id_override)
-    load_seconds = round(time.perf_counter() - t_load, 2)
-    load_vram = get_gpu_stats_mb()
-    print(f"Loaded in {load_seconds}s | VRAM: {load_vram}")
-
-    embeddings: list[torch.Tensor] = []
-    indexed_pages: list[dict] = []
-    oom_error: str | None = None
-
-    t_index = time.perf_counter()
-    try:
-        for start in tqdm(range(0, len(pages), batch_size), desc="Indexing pages", unit="batch"):
-            batch_meta = pages[start : start + batch_size]
-            images = [Image.open(p["image_path"]).convert("RGB") for p in batch_meta]
-
-            batch_inputs = processor.process_images(images).to(device)
-            with torch.no_grad():
-                batch_embs = model(**batch_inputs)
-
-            for emb, meta in zip(batch_embs, batch_meta, strict=True):
-                # Store as float16 on CPU to keep disk/RAM measurements realistic and consistent
-                embeddings.append(emb.detach().to(device="cpu", dtype=torch.float16))
-                indexed_pages.append(meta)
-
-            del batch_inputs, batch_embs, images
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-    except torch.cuda.OutOfMemoryError as exc:
-        oom_error = f"CUDA OOM at page {len(indexed_pages) + 1}/{len(pages)}: {exc}"
-        print(f"\n[OOM CEILING HIT] {oom_error}")
-
-    index_seconds = round(time.perf_counter() - t_index, 2)
-    peak_vram = get_gpu_stats_mb()
-
+    render_dpi: int | None,
+    total_pages_requested: int,
+    oom_error: str | None,
+    load_seconds: float,
+    index_seconds: float,
+    load_vram: dict[str, float],
+    peak_vram: dict[str, float],
+) -> dict[str, Any]:
     emb_path = out_dir / "embeddings.pt"
     torch.save({"pages": indexed_pages, "embeddings": embeddings}, emb_path)
 
@@ -82,18 +84,21 @@ def index_pages(
     disk_mb = round(emb_path.stat().st_size / (1024**2), 2)
     ram_mb = round(sum(e.element_size() * e.nelement() for e in embeddings) / (1024**2), 2)
     num_indexed = len(indexed_pages)
+    per_pdf = build_per_pdf_metrics(indexed_pages, embeddings, per_pdf_seconds)
 
-    metrics = {
+    metrics: dict[str, Any] = {
         "model_family": model_family,
         "model_id": model_id,
         "quant": quant,
         "batch_size": batch_size,
+        "render_dpi": render_dpi,
         "gpu_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
-        "total_pages_requested": len(pages),
+        "total_pages_requested": total_pages_requested,
         "pages_indexed": num_indexed,
         "oom_error": oom_error,
         "load_seconds": load_seconds,
-        "index_seconds": index_seconds,
+        "index_seconds": round(index_seconds, 2),
+        "index_minutes": round(index_seconds / 60.0, 2),
         "sec_per_page": round(index_seconds / num_indexed, 3) if num_indexed else None,
         "pages_per_min": round((num_indexed / index_seconds) * 60, 2)
         if index_seconds > 0
@@ -105,10 +110,190 @@ def index_pages(
         "vector_dim": vector_dim,
         "index_disk_mb": disk_mb,
         "index_ram_mb": ram_mb,
+        "per_pdf": per_pdf,
     }
 
     metrics_path = out_dir / "metrics.json"
     metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    return metrics
+
+
+def index_pages(
+    manifest_path: Path,
+    out_dir: Path,
+    model_family: ModelFamily,
+    quant: QuantMode,
+    batch_size: int,
+    max_pages: int | None = None,
+    model_id_override: str | None = None,
+    resume: bool = False,
+    checkpoint_every: int = settings.checkpoint_every_pages,
+    doc_filter: list[str] | None = None,
+) -> dict[str, Any]:
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    pages: list[dict[str, Any]] = manifest_data["pages"]
+    render_dpi: int | None = manifest_data.get("dpi")
+
+    if doc_filter:
+        lowered = [f.lower() for f in doc_filter]
+        pages = [
+            p
+            for p in pages
+            if any(
+                flt in p["doc_id"].lower() or flt in p.get("filename", "").lower()
+                for flt in lowered
+            )
+        ]
+
+    if max_pages is not None:
+        pages = pages[:max_pages]
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model_id = resolve_model_id(model_family, model_id_override)
+
+    embeddings: list[torch.Tensor] = []
+    indexed_pages: list[dict[str, Any]] = []
+    per_pdf_seconds: dict[str, float] = defaultdict(float)
+    prior_index_seconds = 0.0
+    indexed_ids: set[str] = set()
+
+    emb_path = out_dir / "embeddings.pt"
+    metrics_path = out_dir / "metrics.json"
+    if resume and emb_path.exists():
+        saved = torch.load(emb_path, map_location="cpu", weights_only=False)
+        indexed_pages = list(saved.get("pages", []))
+        embeddings = list(saved.get("embeddings", []))
+        indexed_ids = {p["page_id"] for p in indexed_pages}
+        if metrics_path.exists():
+            prior_metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+            prior_index_seconds = float(prior_metrics.get("index_seconds", 0.0))
+            for doc_id, stats in prior_metrics.get("per_pdf", {}).items():
+                per_pdf_seconds[doc_id] = float(stats.get("index_seconds", 0.0))
+        print(f"Resuming run '{out_dir.name}': loaded {len(indexed_pages)} already-indexed pages.")
+
+    remaining_pages = [p for p in pages if p["page_id"] not in indexed_ids]
+
+    print(f"Loading {model_family} ({model_id}) in quant={quant}...")
+    t_load = time.perf_counter()
+    model: Any = None
+    processor: Any = None
+    oom_error: str | None = None
+    load_vram: dict[str, float] = get_gpu_stats_mb()
+
+    try:
+        model, processor, device = load_retriever(model_family, quant, model_id_override)
+    except Exception as exc:
+        if is_cuda_oom_error(exc):
+            load_seconds = round(time.perf_counter() - t_load, 2)
+            oom_error = f"CUDA OOM during model load ({model_id}, quant={quant}): {exc}"
+            print(f"\n[OOM CEILING HIT DURING LOAD] {oom_error}")
+            metrics = _save_checkpoint(
+                out_dir,
+                indexed_pages,
+                embeddings,
+                per_pdf_seconds,
+                model_family=model_family,
+                model_id=model_id,
+                quant=quant,
+                batch_size=batch_size,
+                render_dpi=render_dpi,
+                total_pages_requested=len(pages),
+                oom_error=oom_error,
+                load_seconds=load_seconds,
+                index_seconds=prior_index_seconds,
+                load_vram=get_gpu_stats_mb(),
+                peak_vram=get_gpu_stats_mb(),
+            )
+            print("\n=== Indexing Metrics ===")
+            print(json.dumps(metrics, indent=2))
+            return metrics
+        raise
+
+    load_seconds = round(time.perf_counter() - t_load, 2)
+    load_vram = get_gpu_stats_mb()
+    print(f"Loaded in {load_seconds}s | VRAM: {load_vram}")
+
+    t_index = time.perf_counter()
+    pages_since_checkpoint = 0
+    prev_doc_id: str | None = None
+
+    try:
+        for start in tqdm(
+            range(0, len(remaining_pages), batch_size), desc="Indexing pages", unit="batch"
+        ):
+            batch_meta = remaining_pages[start : start + batch_size]
+            t_batch = time.perf_counter()
+            images = [Image.open(p["image_path"]).convert("RGB") for p in batch_meta]
+
+            batch_inputs = processor.process_images(images).to(device)
+            with torch.no_grad():
+                batch_embs = model(**batch_inputs)
+
+            batch_elapsed = time.perf_counter() - t_batch
+            per_item_elapsed = batch_elapsed / len(batch_meta)
+
+            for emb, meta in zip(batch_embs, batch_meta, strict=True):
+                # Store as float16 on CPU to keep disk/RAM measurements realistic and consistent
+                embeddings.append(emb.detach().to(device="cpu", dtype=torch.float16))
+                indexed_pages.append(meta)
+                per_pdf_seconds[meta["doc_id"]] += per_item_elapsed
+
+            pages_since_checkpoint += len(batch_meta)
+            current_doc_id = batch_meta[-1]["doc_id"]
+            doc_changed = prev_doc_id is not None and current_doc_id != prev_doc_id
+            prev_doc_id = current_doc_id
+
+            del batch_inputs, batch_embs, images
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+            if checkpoint_every > 0 and (pages_since_checkpoint >= checkpoint_every or doc_changed):
+                _save_checkpoint(
+                    out_dir,
+                    indexed_pages,
+                    embeddings,
+                    per_pdf_seconds,
+                    model_family=model_family,
+                    model_id=model_id,
+                    quant=quant,
+                    batch_size=batch_size,
+                    render_dpi=render_dpi,
+                    total_pages_requested=len(pages),
+                    oom_error=None,
+                    load_seconds=load_seconds,
+                    index_seconds=prior_index_seconds + (time.perf_counter() - t_index),
+                    load_vram=load_vram,
+                    peak_vram=get_gpu_stats_mb(),
+                )
+                pages_since_checkpoint = 0
+    except Exception as exc:
+        if is_cuda_oom_error(exc):
+            oom_error = f"CUDA OOM at page {len(indexed_pages) + 1}/{len(pages)}: {exc}"
+            print(f"\n[OOM CEILING HIT] {oom_error}")
+        else:
+            raise
+    finally:
+        total_index_seconds = prior_index_seconds + (time.perf_counter() - t_index)
+        peak_vram = get_gpu_stats_mb()
+        unload_retriever(model, processor)
+
+    metrics = _save_checkpoint(
+        out_dir,
+        indexed_pages,
+        embeddings,
+        per_pdf_seconds,
+        model_family=model_family,
+        model_id=model_id,
+        quant=quant,
+        batch_size=batch_size,
+        render_dpi=render_dpi,
+        total_pages_requested=len(pages),
+        oom_error=oom_error,
+        load_seconds=load_seconds,
+        index_seconds=total_index_seconds,
+        load_vram=load_vram,
+        peak_vram=peak_vram,
+    )
     print("\n=== Indexing Metrics ===")
     print(json.dumps(metrics, indent=2))
     return metrics
@@ -129,8 +314,30 @@ def main() -> None:
         "--run-name", type=str, required=True, help="Subfolder name under data/index/."
     )
     parser.add_argument("--model-id", type=str, default=None, help="Optional HF model ID override.")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from an existing checkpoint in data/index/<run-name>/.",
+    )
+    parser.add_argument(
+        "--checkpoint-every",
+        type=int,
+        default=settings.checkpoint_every_pages,
+        help="Save checkpoint every N pages (0 disables periodic checkpoints).",
+    )
+    parser.add_argument(
+        "--doc-filter",
+        type=str,
+        default=None,
+        help="Optional comma-separated substrings to filter doc_id/filename.",
+    )
     args = parser.parse_args()
 
+    doc_filter = (
+        [item.strip() for item in args.doc_filter.split(",") if item.strip()]
+        if args.doc_filter
+        else None
+    )
     out_dir = settings.data_dir / "index" / args.run_name
     index_pages(
         manifest_path=args.manifest,
@@ -140,6 +347,9 @@ def main() -> None:
         batch_size=args.batch_size,
         max_pages=args.max_pages,
         model_id_override=args.model_id,
+        resume=args.resume,
+        checkpoint_every=args.checkpoint_every,
+        doc_filter=doc_filter,
     )
 
 

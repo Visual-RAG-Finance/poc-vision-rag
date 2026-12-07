@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from src.core.config import settings
-from src.core.model_loader import load_retriever
+from src.core.model_loader import load_retriever, unload_retriever
 from src.qa.vlm import ask_local_vlm
 from src.retrieval.retriever import load_index, retrieve_top_k
 
@@ -28,15 +28,20 @@ def main() -> None:
         model_id_override=metrics["model_id"],
     )
 
-    hits, ret_s = retrieve_top_k(
-        query=args.query,
-        model=model,
-        processor=processor,
-        device=device,
-        pages=pages,
-        doc_embs=doc_embs,
-        top_k=args.top_k,
-    )
+    try:
+        hits, ret_s = retrieve_top_k(
+            query=args.query,
+            model=model,
+            processor=processor,
+            device=device,
+            pages=pages,
+            doc_embs=doc_embs,
+            top_k=args.top_k,
+        )
+    finally:
+        unload_retriever(model, processor)
+        model = None
+        processor = None
 
     print(f"\nTop-{args.top_k} pages (retrieval: {ret_s}s):")
     for h in hits:
