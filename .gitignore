@@ -9,8 +9,7 @@ __pycache__/
 # Environment & secrets
 .env
 
-# Large PoC data & artifacts (never commit PDFs, page PNGs, indexes, or model weights)
-data/pdfs/*.pdf
+# Large PoC data & artifacts (PDFs in data/pdfs/ are tracked via Git LFS; never commit page PNGs, indexes, or model weights)
 data/pages/
 data/index/
 results/
