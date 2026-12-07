@@ -8,11 +8,10 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-import torch
-
-from src.config import settings
-from src.model_loader import load_retriever
-from src.retrieve_and_qa import ask_local_vlm, retrieve_top_k
+from src.core.config import settings
+from src.core.model_loader import load_retriever
+from src.qa.vlm import ask_local_vlm
+from src.retrieval.retriever import load_index, retrieve_top_k
 
 
 def evaluate_run(
@@ -23,9 +22,7 @@ def evaluate_run(
     vlm_top_k: int,
     vlm_model: str,
 ) -> dict:
-    index_dir = settings.data_dir / "index" / run_name
-    metrics = json.loads((index_dir / "metrics.json").read_text(encoding="utf-8"))
-    saved = torch.load(index_dir / "embeddings.pt", map_location="cpu", weights_only=False)
+    metrics, pages, doc_embs = load_index(run_name)
     questions: list[dict] = json.loads(questions_path.read_text(encoding="utf-8"))
 
     model, processor, device = load_retriever(
@@ -43,8 +40,8 @@ def evaluate_run(
             model=model,
             processor=processor,
             device=device,
-            pages=saved["pages"],
-            doc_embs=saved["embeddings"],
+            pages=pages,
+            doc_embs=doc_embs,
             top_k=top_k,
         )
 

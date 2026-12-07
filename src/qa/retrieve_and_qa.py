@@ -1,0 +1,51 @@
+"""Step 3: Interactive CLI for MaxSim page retrieval + optional local Ollama VLM answering."""
+
+from __future__ import annotations
+
+import argparse
+
+from src.core.config import settings
+from src.core.model_loader import load_retriever
+from src.qa.vlm import ask_local_vlm
+from src.retrieval.retriever import load_index, retrieve_top_k
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Retrieve top-k pages and optionally ask local VLM."
+    )
+    parser.add_argument("--run-name", type=str, required=True)
+    parser.add_argument("--query", type=str, required=True)
+    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--ask-vlm", action="store_true")
+    parser.add_argument("--vlm-model", type=str, default=settings.ollama_vlm_model)
+    args = parser.parse_args()
+
+    metrics, pages, doc_embs = load_index(args.run_name)
+    model, processor, device = load_retriever(
+        model_family=metrics["model_family"],
+        quant=metrics["quant"],
+        model_id_override=metrics["model_id"],
+    )
+
+    hits, ret_s = retrieve_top_k(
+        query=args.query,
+        model=model,
+        processor=processor,
+        device=device,
+        pages=pages,
+        doc_embs=doc_embs,
+        top_k=args.top_k,
+    )
+
+    print(f"\nTop-{args.top_k} pages (retrieval: {ret_s}s):")
+    for h in hits:
+        print(f"  #{h['rank']} [{h['score']:.4f}] {h['filename']} p.{h['page_num']}")
+
+    if args.ask_vlm:
+        answer, vlm_s = ask_local_vlm(args.query, hits, vlm_model=args.vlm_model)
+        print(f"\nVLM Answer ({args.vlm_model}, {vlm_s}s):\n{answer}")
+
+
+if __name__ == "__main__":
+    main()

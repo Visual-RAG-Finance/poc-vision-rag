@@ -10,7 +10,7 @@ from pathlib import Path
 import pymupdf
 from tqdm import tqdm
 
-from src.config import settings
+from src.core.config import settings
 
 
 def render_pdfs(pdf_dir: Path, out_dir: Path, dpi: int) -> list[dict]:

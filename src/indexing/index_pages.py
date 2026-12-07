@@ -11,8 +11,8 @@ import torch
 from PIL import Image
 from tqdm import tqdm
 
-from src.config import settings
-from src.model_loader import (
+from src.core.config import settings
+from src.core.model_loader import (
     ModelFamily,
     QuantMode,
     get_gpu_stats_mb,

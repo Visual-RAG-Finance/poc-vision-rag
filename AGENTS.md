@@ -26,7 +26,7 @@ This repository is the standalone **Story 3 — Vision-First RAG Feasibility PoC
 
 1. **100% local execution at runtime.** No calls to cloud AI APIs (OpenAI, Anthropic, Gemini, etc.), hosted tracing, or external inference endpoints. Use local Hugging Face checkpoints (`colpali-engine` / `transformers`) and local Ollama (`http://localhost:11434/v1`).
 2. **No LangChain / LlamaIndex.** Use `colpali-engine`, `transformers`, `torch`, `pymupdf`, and `httpx`/`openai` client directly.
-3. **Config over hardcoding.** Model names, quantization (`4bit`/`fp16`/`bf16`), DPI, `max_pixels`, top-k, and Ollama URL live in `src/config.py` / `.env` / CLI flags.
+3. **Config over hardcoding.** Model names, quantization (`4bit`/`fp16`/`bf16`), DPI, `max_pixels`, top-k, and Ollama URL live in `src/core/config.py` / `.env` / CLI flags.
 4. **Strict grounding for QA.** The VLM must answer only from the supplied retrieved page images and reply `NOT_COVERED` when evidence is absent (no general-knowledge fallback).
 5. **Citations come from page metadata**, never guessed from model text. Every retrieved hit carries `doc_id`, `filename`, `page_num`, and `image_path`.
 6. **Never commit secrets, `.env`, rendered PNGs, vector indexes, or model weights** (source PDFs in `data/pdfs/*.pdf` are tracked via Git LFS).

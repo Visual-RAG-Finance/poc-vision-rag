@@ -7,7 +7,7 @@ from typing import Any, Literal
 import torch
 from transformers import BitsAndBytesConfig
 
-from src.config import settings
+from src.core.config import settings
 
 ModelFamily = Literal["colqwen2", "colpali"]
 QuantMode = Literal["4bit", "fp16", "bf16", "cpu"]
