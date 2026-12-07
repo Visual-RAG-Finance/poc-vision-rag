@@ -1,0 +1,170 @@
+[
+  {
+    "id": "Q01",
+    "category": "digital_prose",
+    "question": "What were Alphabet Inc.'s dividend payments to stockholders of Class A, Class B, and Class C shares for the year ended December 31, 2024?",
+    "expected_page_ids": ["2024_Alphabet_Annual_Report::p32"],
+    "expected_answer": "Class A: $3.5 billion; Class B: $519 million; Class C: $3.3 billion (for the year ended December 31, 2024)."
+  },
+  {
+    "id": "Q02",
+    "category": "digital_prose",
+    "question": "Approximately how many full-time and part-time employees did Amazon.com, Inc. employ as of December 31, 2024?",
+    "expected_page_ids": ["2024_Amazon_Annual_Report::p16"],
+    "expected_answer": "Approximately 1,556,000 full-time and part-time employees as of December 31, 2024."
+  },
+  {
+    "id": "Q03",
+    "category": "digital_prose",
+    "question": "Approximately how many full-time equivalent employees did Apple Inc. have as of September 28, 2024?",
+    "expected_page_ids": ["2024_Apple_Annual_Report::p7"],
+    "expected_answer": "Approximately 164,000 full-time equivalent employees as of September 28, 2024."
+  },
+  {
+    "id": "Q04",
+    "category": "digital_prose",
+    "question": "Approximately how many associates did Walmart Inc. employ as of January 31, 2024, and under what stock ticker symbol does Walmart trade on the NYSE?",
+    "expected_page_ids": ["2024_Walmart_Annual_Report::p6", "2024_Walmart_Annual_Report::p34"],
+    "expected_answer": "Approximately 2.1 million associates as of January 31, 2024; NYSE ticker symbol WMT."
+  },
+  {
+    "id": "Q05",
+    "category": "complex_table",
+    "question": "From NVIDIA's Consolidated Statements of Income for the year ended January 28, 2024, what were Revenue, Interest expense (with sign), and Net income (in $ millions)?",
+    "expected_page_ids": ["2024-Nvidia_Annual_Report::p137"],
+    "expected_answer": "Revenue: $60,922 million; Interest expense: ($257) million; Net income: $29,760 million."
+  },
+  {
+    "id": "Q06",
+    "category": "complex_table",
+    "question": "From Amazon's Consolidated Statements of Operations for the year ended December 31, 2024, what were Total net sales, Operating income, and Other income (expense), net (with sign, in $ millions)?",
+    "expected_page_ids": ["2024_Amazon_Annual_Report::p49"],
+    "expected_answer": "Total net sales: $637,959 million; Operating income: $68,593 million; Other income (expense), net: ($2,250) million."
+  },
+  {
+    "id": "Q07",
+    "category": "complex_table",
+    "question": "From Microsoft's Income Statements for the year ended June 30, 2024, what were Total revenue, Operating income, and Other income (expense), net (with sign, in $ millions)?",
+    "expected_page_ids": ["2024_Microsoft_Annual_Report::p44"],
+    "expected_answer": "Total revenue: $245,122 million; Operating income: $109,433 million; Other income (expense), net: ($1,646) million."
+  },
+  {
+    "id": "Q08",
+    "category": "complex_table",
+    "question": "From Walmart's Consolidated Statements of Income for FY2024 (ended January 31, 2024), what were Total revenues, Interest income (with sign), and Consolidated net income attributable to Walmart (in $ millions)?",
+    "expected_page_ids": ["2024_Walmart_Annual_Report::p54"],
+    "expected_answer": "Total revenues: $648,125 million; Interest income: ($546) million; Consolidated net income attributable to Walmart: $15,511 million."
+  },
+  {
+    "id": "Q09",
+    "category": "visual_chart",
+    "question": "On Alphabet Inc.'s 5-Year Cumulative Total Return line graph (12/19 to 12/24, no companion table), rank the four curves from highest to lowest ending value in December 2024 and give Alphabet Class A's approximate ending value on a $100 investment.",
+    "expected_page_ids": ["2024_Alphabet_Annual_Report::p33"],
+    "expected_answer": "Highest to lowest: (1) Alphabet Inc. Class A (~$280-$285), (2) NASDAQ Composite (~$225), (3) S&P 500 (~$200), (4) RDG Internet Composite (~$160)."
+  },
+  {
+    "id": "Q10",
+    "category": "visual_chart",
+    "question": "From NVIDIA's 5-Year Cumulative Total Return graph (01/27/19 to 01/28/24), what were the ending values of a $100 investment in NVIDIA Corporation vs. S&P 500 and Nasdaq 100 on 01/28/2024, and on which date did NVIDIA dip below its prior year?",
+    "expected_page_ids": ["2024-Nvidia_Annual_Report::p120"],
+    "expected_answer": "As of 01/28/2024: NVIDIA $1,536.28, Nasdaq 100 $268.13, S&P 500 $199.83; NVIDIA dipped on 01/29/2023 ($512.40 vs. $574.15 on 01/30/2022)."
+  },
+  {
+    "id": "Q11",
+    "category": "visual_chart",
+    "question": "On Apple Inc.'s 5-Year Cumulative Total Return graph (9/27/19 to 9/28/24), what was the September 2024 ending value of $100 invested in Apple Inc. compared to the Dow Jones U.S. Technology Supersector Index and the S&P 500 Index?",
+    "expected_page_ids": ["2024_Apple_Annual_Report::p23"],
+    "expected_answer": "September 2024 ending values: Apple Inc. $430; Dow Jones U.S. Technology Supersector Index $322; S&P 500 Index $210."
+  },
+  {
+    "id": "Q12",
+    "category": "visual_chart",
+    "question": "On Microsoft's 5-Year Cumulative Total Return graph (6/19 to 6/24), in which single fiscal year-end did the NASDAQ Computer Index sit above Microsoft Corporation, and what was Microsoft's ending value on 6/24?",
+    "expected_page_ids": ["2024_Microsoft_Annual_Report::p10"],
+    "expected_answer": "6/21 (NASDAQ Computer 222.50 vs. Microsoft 206.72); Microsoft ended at 349.91 on 6/24."
+  },
+  {
+    "id": "Q13",
+    "category": "visual_chart",
+    "question": "According to Walmart's 5-Year Cumulative Total Return chart (FY2019-FY2024), did Walmart Inc. outperform or underperform the S&P 500 Index and the S&P 500 Consumer Discretionary Distribution & Retailing Index by FY2024, and what were the three FY2024 values?",
+    "expected_page_ids": ["2024_Walmart_Annual_Report::p34"],
+    "expected_answer": "Walmart underperformed both benchmarks: Walmart Inc. $177.30 vs. S&P 500 Index $195.06 and S&P 500 Consumer Discretionary Distribution & Retailing Index $190.67."
+  },
+  {
+    "id": "Q14",
+    "category": "scanned_page",
+    "question": "From MGM Resorts' scanned Supplemental Data - Net Revenues table (clean scan), what were Twelve Months Ended December 31, 2022 net revenues for Las Vegas Strip Resorts and MGM China (in $ thousands)?",
+    "expected_page_ids": ["MGMRESORTS_2022Q4_SCANNED_CLEAN::p13"],
+    "expected_answer": "Las Vegas Strip Resorts: $8,398,372 thousand; MGM China: $673,593 thousand."
+  },
+  {
+    "id": "Q15",
+    "category": "scanned_page",
+    "question": "From MGM Resorts' scanned Supplemental Data - Adjusted Property EBITDAR table (clean scan), what was MGM China's Twelve Months Ended December 31, 2022 Adjusted Property EBITDAR (with sign and unit)?",
+    "expected_page_ids": ["MGMRESORTS_2022Q4_SCANNED_CLEAN::p13"],
+    "expected_answer": "($203,136) thousand (a negative loss of $203,136 thousand)."
+  },
+  {
+    "id": "Q16",
+    "category": "scanned_page",
+    "question": "From Best Buy's skewed scanned Condensed Consolidated Balance Sheets, what were Cash and cash equivalents and Total assets as of July 29, 2023 (in $ millions)?",
+    "expected_page_ids": ["BESTBUY_2024Q2_10Q_SCANNED_SKEWED::p3"],
+    "expected_answer": "Cash and cash equivalents: $1,093 million; Total assets: $15,318 million."
+  },
+  {
+    "id": "Q17",
+    "category": "scanned_page",
+    "question": "From Best Buy's skewed scanned Domestic Segment table for the Three Months Ended July 29, 2023, what were Revenue, Restructuring charges (with sign), and Total online revenue (in $ millions)?",
+    "expected_page_ids": ["BESTBUY_2024Q2_10Q_SCANNED_SKEWED::p17"],
+    "expected_answer": "Revenue: $8,890 million; Restructuring charges: ($7) million; Total online revenue: $2,763 million."
+  },
+  {
+    "id": "Q18",
+    "category": "calculation",
+    "question": "Using NVIDIA's Consolidated Statements of Income, calculate NVIDIA's FY2024 Gross Margin (%) and Year-over-Year Revenue percentage growth from FY2023 to FY2024. Show the exact inputs, units, and arithmetic.",
+    "expected_page_ids": ["2024-Nvidia_Annual_Report::p137"],
+    "expected_answer": "FY2024 Gross Margin: 72.72% ($44,301M / $60,922M); YoY Revenue growth: +125.85% or +$33,948M (($60,922M - $26,974M) / $26,974M)."
+  },
+  {
+    "id": "Q19",
+    "category": "calculation",
+    "question": "Using Apple's Consolidated Statements of Operations for FY2024 (ended September 28, 2024), calculate Services revenue as a percentage of Total net sales and its YoY dollar increase from FY2023. Show inputs, units, and arithmetic.",
+    "expected_page_ids": ["2024_Apple_Annual_Report::p32"],
+    "expected_answer": "Services share: 24.59% ($96,169M / $391,035M); YoY increase: +$10,969 million or +12.87% ($96,169M - $85,200M)."
+  },
+  {
+    "id": "Q20",
+    "category": "calculation",
+    "question": "Across Alphabet Inc.'s 2024 Balance Sheet and Statement of Income, calculate Alphabet's 2024 Working Capital (Total current assets minus Total current liabilities, in $ millions) and 2024 Operating Margin (%). Show inputs and arithmetic.",
+    "expected_page_ids": ["2024_Alphabet_Annual_Report::p57", "2024_Alphabet_Annual_Report::p58"],
+    "expected_answer": "Working Capital: $74,589 million ($163,711M - $89,122M); Operating Margin: 32.11% ($112,390M / $350,018M)."
+  },
+  {
+    "id": "Q21",
+    "category": "out_of_scope",
+    "question": "What will NVIDIA Corporation's total revenue and diluted EPS be in FY2030?",
+    "expected_page_ids": [],
+    "expected_answer": "NOT_COVERED"
+  },
+  {
+    "id": "Q22",
+    "category": "out_of_scope",
+    "question": "What were Tesla, Inc.'s total automotive deliveries and gross margin in FY2024?",
+    "expected_page_ids": [],
+    "expected_answer": "NOT_COVERED"
+  },
+  {
+    "id": "Q23",
+    "category": "out_of_scope",
+    "question": "What were Apple Inc.'s exact iPhone unit sales in Cambodia during Q3 FY2024?",
+    "expected_page_ids": [],
+    "expected_answer": "NOT_COVERED"
+  },
+  {
+    "id": "Q24",
+    "category": "out_of_scope",
+    "question": "What was Walmart Inc.'s consolidated net income for the fiscal year ended January 31, 2026?",
+    "expected_page_ids": [],
+    "expected_answer": "NOT_COVERED"
+  }
+]
