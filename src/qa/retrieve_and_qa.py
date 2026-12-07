@@ -19,6 +19,12 @@ def main() -> None:
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--ask-vlm", action="store_true")
     parser.add_argument("--vlm-model", type=str, default=settings.ollama_vlm_model)
+    parser.add_argument(
+        "--vlm-max-image-side",
+        type=int,
+        default=settings.vlm_max_image_side,
+        help="Max pixel length for page images sent to Ollama VLM (0 disables resizing).",
+    )
     args = parser.parse_args()
 
     metrics, pages, doc_embs = load_index(args.run_name)
@@ -48,7 +54,12 @@ def main() -> None:
         print(f"  #{h['rank']} [{h['score']:.4f}] {h['filename']} p.{h['page_num']}")
 
     if args.ask_vlm:
-        answer, vlm_s = ask_local_vlm(args.query, hits, vlm_model=args.vlm_model)
+        answer, vlm_s = ask_local_vlm(
+            args.query,
+            hits,
+            vlm_model=args.vlm_model,
+            max_image_side=args.vlm_max_image_side,
+        )
         print(f"\nVLM Answer ({args.vlm_model}, {vlm_s}s):\n{answer}")
 
 

@@ -16,6 +16,9 @@ class Settings(BaseSettings):
 
     ollama_base_url: str = "http://localhost:11434/v1"
     ollama_vlm_model: str = "qwen2.5vl:3b"
+    # Resize page images before sending to local Ollama VLM (0 disables resizing).
+    # Unresized 150-DPI PNGs can exceed 10 GB RAM / 4 GB VRAM in qwen2.5vl:3b.
+    vlm_max_image_side: int = 768
 
     data_dir: Path = Path("data")
     results_dir: Path = Path("results")

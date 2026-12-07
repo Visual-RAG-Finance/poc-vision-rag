@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 from pathlib import Path
 
+import httpx
 import pymupdf
 import torch
+from PIL import Image
 
 from src.evaluation.benchmark import summarize_benchmark_rows
 from src.indexing.index_pages import build_per_pdf_metrics, index_pages
 from src.indexing.render_pages import render_pdfs
+from src.qa.vlm import ask_local_vlm, encode_page_image_data_url
 from src.retrieval.retriever import maxsim_score
 
 
@@ -186,3 +191,52 @@ def test_summarize_benchmark_rows_computes_refusal_rate() -> None:
     assert summary["hit_at_1"] == 1.0
     assert summary["out_of_scope_refusal_rate"] == 0.5
     assert summary["avg_vlm_seconds"] == 2.667
+
+
+def test_encode_page_image_data_url_resizes_to_jpeg_and_supports_raw_png(tmp_path: Path) -> None:
+    img_path = tmp_path / "page_0001.png"
+    Image.new("RGB", (1200, 1600), color=(240, 240, 240)).save(img_path, format="PNG")
+
+    resized_url = encode_page_image_data_url(img_path, max_image_side=768)
+    assert resized_url.startswith("data:image/jpeg;base64,")
+    resized_bytes = base64.b64decode(resized_url.split(",", 1)[1])
+    with Image.open(io.BytesIO(resized_bytes)) as resized_img:
+        assert resized_img.size == (576, 768)
+
+    raw_url = encode_page_image_data_url(img_path, max_image_side=0)
+    assert raw_url.startswith("data:image/png;base64,")
+    raw_bytes = base64.b64decode(raw_url.split(",", 1)[1])
+    with Image.open(io.BytesIO(raw_bytes)) as raw_img:
+        assert raw_img.size == (1200, 1600)
+
+
+def test_ask_local_vlm_sends_resized_images_to_ollama(tmp_path: Path, monkeypatch) -> None:
+    img_path = tmp_path / "page_0001.png"
+    Image.new("RGB", (1200, 1600), color=(255, 255, 255)).save(img_path, format="PNG")
+
+    captured: dict = {}
+
+    class DummyResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"choices": [{"message": {"content": "  $1,093 million  "}}]}
+
+    def fake_post(self, url: str, *, json: dict):  # noqa: A002
+        captured["url"] = url
+        captured["json"] = json
+        return DummyResponse()
+
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+
+    hits = [{"filename": "report.pdf", "page_num": 1, "image_path": str(img_path)}]
+    answer, latency_s = ask_local_vlm(
+        "What is cash?", hits, vlm_model="qwen2.5vl:3b", max_image_side=768
+    )
+
+    assert answer == "$1,093 million"
+    assert latency_s >= 0.0
+    user_parts = captured["json"]["messages"][1]["content"]
+    assert user_parts[1]["type"] == "image_url"
+    assert user_parts[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")

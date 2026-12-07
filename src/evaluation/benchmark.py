@@ -68,6 +68,7 @@ def evaluate_run(
     ask_vlm: bool,
     vlm_top_k: int,
     vlm_model: str,
+    vlm_max_image_side: int | None = None,
 ) -> dict:
     metrics, pages, doc_embs = load_index(run_name)
     questions: list[dict] = json.loads(questions_path.read_text(encoding="utf-8"))
@@ -146,7 +147,12 @@ def evaluate_run(
     # Phase 2: Run local Ollama VLM QA with full VRAM available.
     if ask_vlm:
         for row, hits in zip(rows, retrieved_per_question, strict=True):
-            answer, vlm_s = ask_local_vlm(row["question"], hits[:vlm_top_k], vlm_model=vlm_model)
+            answer, vlm_s = ask_local_vlm(
+                row["question"],
+                hits[:vlm_top_k],
+                vlm_model=vlm_model,
+                max_image_side=vlm_max_image_side,
+            )
             row["vlm_answer"] = answer
             row["vlm_seconds"] = vlm_s
 
@@ -183,6 +189,12 @@ def main() -> None:
     parser.add_argument("--ask-vlm", action="store_true")
     parser.add_argument("--vlm-top-k", type=int, default=3)
     parser.add_argument("--vlm-model", type=str, default=settings.ollama_vlm_model)
+    parser.add_argument(
+        "--vlm-max-image-side",
+        type=int,
+        default=settings.vlm_max_image_side,
+        help="Max pixel length for page images sent to Ollama VLM (0 disables resizing).",
+    )
     args = parser.parse_args()
 
     evaluate_run(
@@ -192,6 +204,7 @@ def main() -> None:
         ask_vlm=args.ask_vlm,
         vlm_top_k=args.vlm_top_k,
         vlm_model=args.vlm_model,
+        vlm_max_image_side=args.vlm_max_image_side,
     )
 
 
