@@ -138,7 +138,7 @@ flowchart TD
   1. Delete previous PDFs, rendered pages (`data/pages/`), indexes (`data/index/`), questions (`data/questions.json`), and old draft reports.
   2. Reset `vision-first-findings.md` back to its clean template.
   3. Keep all verified code fixes in `src/` and confirm code quality (`ruff`) and GPU readiness (`nvidia-smi`).
-- **Output & Report:** Clean `data/pdfs/` folder + [step-01-reset-and-baseline.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-01-reset-and-baseline.md)
+- **Output & Report:** Clean `data/pdfs/` folder + [step-01-reset-and-baseline.md](step-01-reset-and-baseline.md)
 - **Done when:** `data/pdfs/` is empty except `.gitkeep`, linter passes, and Step 1 report is saved.
 
 ---
@@ -230,7 +230,7 @@ To make compiling the final Capstone I advisor report effortless, **every step a
 
 | Step | Automated Source / JSON Artifact | Timing & Benchmark Fields Captured |
 | :---: | :--- | :--- |
-| **1** | [step-01-reset-and-baseline.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-01-reset-and-baseline.md) | Timestamp, environment checks (`ruff`, `pytest`, `nvidia-smi` GPU/VRAM) |
+| **1** | [step-01-reset-and-baseline.md](step-01-reset-and-baseline.md) | Timestamp, environment checks (`ruff`, `pytest`, `nvidia-smi` GPU/VRAM) |
 | **2** | `results/step2_corpus_audit.json` (`src/indexing/audit_corpus.py`) | `started_at`, `completed_at`, `audit_seconds`, `num_pdfs`, `total_pages`, `total_size_mb`, `digital_pdfs`, `scanned_pdfs`, per-PDF scan counts & `audit_seconds` |
 | **3** | `data/pages/manifest.json` (`src/indexing/render_pages.py`) | `started_at`, `completed_at`, `render_seconds`, `sec_per_page`, `pages_per_sec`, `png_disk_mb`, per-PDF render seconds & `png_disk_mb` |
 | **4** | `results/step4_questions_validation.json` (`src/evaluation/validate_questions.py`) | `started_at`, `completed_at`, `validation_seconds`, `counts_by_category`, `counts_by_doc`, `covered_docs`, `uncovered_docs`, `errors` |

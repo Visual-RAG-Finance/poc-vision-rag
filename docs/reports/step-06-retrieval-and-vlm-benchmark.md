@@ -18,7 +18,7 @@
 | **Phase 2 — Local VLM QA (`qwen2.5vl:3b`)** | Total (24 Qs): **`457.41s`** (`18.830s/q` avg; `9.732s` min; `94.734s` cold Q01) |
 | **Avg End-to-End Query Latency** | **`20.121 seconds/query`** (`~16.8s` warm excl. cold Q01 VLM load) |
 | **Command Run** | `.\.venv\Scripts\python.exe -m src.evaluation.benchmark --run-name colqwen2_4bit --top-k 5 --ask-vlm --vlm-top-k 3 --vlm-max-image-side 768` |
-| **Artifacts** | [colqwen2_4bit_eval.json](file:///d:/Projects/poc-vision-rag/results/colqwen2_4bit_eval.json) · [colqwen2_4bit_eval.csv](file:///d:/Projects/poc-vision-rag/results/colqwen2_4bit_eval.csv) · [vlm_smoke_new_dataset.json](file:///d:/Projects/poc-vision-rag/results/vlm_smoke_new_dataset.json) *(CPU ref)* |
+| **Artifacts** | `results/colqwen2_4bit_eval.json` · `results/colqwen2_4bit_eval.csv` · `results/vlm_smoke_new_dataset.json` *(CPU ref)* |
 
 ---
 
@@ -32,11 +32,11 @@ Measure **end-to-end Vision-First RAG accuracy and query latency** across all 24
 
 1. **Phase 1 (Retrieval on 4 GB VRAM):** Loaded `colqwen2_4bit` (`vidore/colqwen2-v1.0`, 4-bit NF4), ran `MaxSim` top-5 search across all 450 indexed pages for all 24 questions, logged `Hit@1`, `Hit@3`, `Hit@5`, `MRR`, and retrieval latencies, then called `unload_retriever()` (`torch.cuda.empty_cache()`) to free 100% of GPU VRAM.
 2. **Phase 2 (Local VLM QA via Ollama):** Resized the top-3 retrieved PNGs (`--vlm-top-k 3`) to `max_image_side=768` JPEG and sent them locally (`http://localhost:11434/v1`) to `qwen2.5vl:3b` at `temperature=0.0` with strict grounding (`NOT_COVERED` when evidence is absent).
-3. **Manual Answer Grading:** Inspected every VLM response in [colqwen2_4bit_eval.json](file:///d:/Projects/poc-vision-rag/results/colqwen2_4bit_eval.json) against `expected_answer`:
+3. **Manual Answer Grading:** Inspected every VLM response in `results/colqwen2_4bit_eval.json` against `expected_answer`:
    - **Correct:** All requested values, signs, and units match ground truth.
    - **Partial:** Some values/ranks correct, others missing, misread, or swapped.
    - **Wrong:** Incorrect answer, false `NOT_COVERED` refusal, or missed retrieval.
-4. **Cross-Hardware Check:** Compared RTX 3050 VLM latency and error patterns against Saoly's CPU smoke test ([vlm_smoke_new_dataset.json](file:///d:/Projects/poc-vision-rag/results/vlm_smoke_new_dataset.json)).
+4. **Cross-Hardware Check:** Compared RTX 3050 VLM latency and error patterns against Saoly's CPU smoke test (`results/vlm_smoke_new_dataset.json`).
 
 ---
 
@@ -88,7 +88,7 @@ Measure **end-to-end Vision-First RAG accuracy and query latency** across all 24
 
 ### 3.3 GPU vs. CPU VLM Comparison (`qwen2.5vl:3b` @ `768 px`)
 
-Comparing our RTX 3050 GPU run (`vlm_top_k=3`) against Saoly's Tier C CPU smoke test ([vlm_smoke_new_dataset.json](file:///d:/Projects/poc-vision-rag/results/vlm_smoke_new_dataset.json), `1` image/query):
+Comparing our RTX 3050 GPU run (`vlm_top_k=3`) against Saoly's Tier C CPU smoke test (`results/vlm_smoke_new_dataset.json`, `1` image/query):
 - **Latency:** GPU took **`9.7–19.5s/query`** warm for **3 images** (avg `18.83s` incl. cold Q01) vs. CPU **`67.7–86.5s/query`** for **1 image** (~**4× faster** per query even with 3× more images).
 - **Identical 3B VLM Failure Modes:** Both GPU (`3` images) and CPU (`1` image) produced the exact same reading errors on `Q08` (`NOT_COVERED`), `Q09` (scrambled donut colors), and `Q14` (wrong scan balance-sheet numbers), proving those errors are **inherent to `qwen2.5vl:3b` at `768 px`** — not caused by retrieval or `vlm_top_k=3`.
 
@@ -103,4 +103,4 @@ Comparing our RTX 3050 GPU run (`vlm_top_k=3`) against Saoly's Tier C CPU smoke 
 4. **Out-of-Scope Near-Miss Year Trap (`1 / 4`):** `Q24` returned FY2024's `12.08%` when asked for FY2025.
 
 ### Handoff to Step 7 (`SCRUM-209` Final Advisor Report)
-All empirical data for Steps 1–6 is now complete and verified. Next in **Step 7**, we synthesize these results into [vision-first-findings.md](file:///d:/Projects/poc-vision-rag/vision-first-findings.md) and `docs/POC3_ADVISOR_REPORT.md` with a clear, evidence-backed **Go / No-Go Verdict** for Capstone I.
+All empirical data for Steps 1–6 is now complete and verified. Next in **Step 7**, we synthesize these results into [vision-first-findings.md](../../vision-first-findings.md) and `docs/POC3_ADVISOR_REPORT.md` with a clear, evidence-backed **Go / No-Go Verdict** for Capstone I.

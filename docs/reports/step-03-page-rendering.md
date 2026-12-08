@@ -17,7 +17,7 @@
 | **Render Resolution** | **150 DPI** (native aspect ratio preserved; `1238×1613` to `1755×1240` px) |
 | **PNG Disk Footprint** | **`142.13 MB`** (`~0.32 MB/page` average) |
 | **Command Run** | `.\.venv\Scripts\python.exe -m src.indexing.render_pages --dpi 150` |
-| **Manifest Artifact** | [manifest.json](file:///d:/Projects/poc-vision-rag/data/pages/manifest.json) |
+| **Manifest Artifact** | `data/pages/manifest.json` |
 
 ---
 
@@ -32,7 +32,7 @@ Execute **Pipeline Stage 1 (PDF-to-Image Rendering)** to convert every page of a
 1. Ran `src.indexing.render_pages --dpi 150` across all 7 PDFs in `data/pdfs/`.
 2. `PyMuPDF` scaled every page at `zoom = 150 / 72` (`2.083×`) and saved `data/pages/<doc_id>/page_XXXX.png` while preserving portrait vs. landscape aspect ratios.
 3. Each page was checked via `page.get_text("text").strip()` to flag `has_embedded_text` and per-PDF `is_scanned_pdf`.
-4. Wrote [manifest.json](file:///d:/Projects/poc-vision-rag/data/pages/manifest.json) with full wall-clock timing, PNG disk sizes, and per-page metadata.
+4. Wrote `data/pages/manifest.json` with full wall-clock timing, PNG disk sizes, and per-page metadata.
 5. Visually spot-checked 3 representative PNGs (CamScanner scan, dense Apple financial table, and landscape MSC investor chart slide) to confirm 150 DPI legibility.
 
 ---
@@ -71,5 +71,5 @@ Execute **Pipeline Stage 1 (PDF-to-Image Rendering)** to convert every page of a
 3. **100% count consistency:** `450` rendered PNGs (`421` with embedded text + `29` image-only) match the Step 2 audit exactly.
 
 ### Readiness for Step 4 (Build & Verify Benchmark Questions)
-- `data/pages/` and [manifest.json](file:///d:/Projects/poc-vision-rag/data/pages/manifest.json) are complete and ready.
+- `data/pages/` and `data/pages/manifest.json` are complete and ready.
 - **Next:** Inspect rendered pages across all 7 PDFs to author and verify **20–25 ground-truth questions** (`data/questions.json`) covering all 6 benchmark categories (digital prose, complex tables, visual-only charts, scanned PDF pages, multi-value calculations, and out-of-scope traps).

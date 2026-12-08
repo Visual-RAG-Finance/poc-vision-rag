@@ -14,7 +14,7 @@
 | **Started / Completed** | `2026-12-08T12:25:12+07:00` → `2026-12-08T12:25:16+07:00` |
 | **Wall-Clock Audit Time** | **`4.224 seconds`** across all 7 PDFs (`450` pages, `49.68 MB`) |
 | **Command Run** | `.\.venv\Scripts\python.exe -m src.indexing.audit_corpus` |
-| **JSON Artifact** | [step2_corpus_audit.json](file:///d:/Projects/poc-vision-rag/results/step2_corpus_audit.json) |
+| **JSON Artifact** | `results/step2_corpus_audit.json` |
 | **Est. Step 5 GPU Time** | **~21.0 minutes** *(estimated at `2.8 sec/page` in 4-bit NF4 on RTX 3050 4 GB)* |
 
 ---
@@ -35,7 +35,7 @@ Verify that our newly uploaded PDF dataset is a **fair, diverse, and hardware-fe
    - `pages_with_images` (`len(page.get_images()) > 0`)
    - `landscape_pages` (`width > height`)
    - `pdf_title` and `first_page_snippet` to identify opaque filenames
-3. Exported full telemetry to [step2_corpus_audit.json](file:///d:/Projects/poc-vision-rag/results/step2_corpus_audit.json) and checked edge-case coverage against [POC_PLAN.md](file:///d:/Projects/poc-vision-rag/docs/POC_PLAN.md).
+3. Exported full telemetry to `results/step2_corpus_audit.json` and checked edge-case coverage against [POC_PLAN.md](../POC_PLAN.md).
 
 ---
 

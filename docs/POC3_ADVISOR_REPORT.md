@@ -48,12 +48,12 @@ Every stage was instrumented with wall-clock timestamps and JSON telemetry:
 
 | Step | Pipeline Stage | Wall-Clock Time | Throughput / Latency | Artifact |
 | :---: | :--- | :---: | :---: | :--- |
-| **Step 2** | Corpus Audit | `4.224s` | `0.009 s/page` | [step2_corpus_audit.json](file:///d:/Projects/poc-vision-rag/results/step2_corpus_audit.json) |
-| **Step 3** | 150 DPI Page Rendering | `40.50s` | `0.090 s/page` (`11.11 p/s`) | [manifest.json](file:///d:/Projects/poc-vision-rag/data/pages/manifest.json) |
-| **Step 4** | Question Validation | `0.019s` | 24 Qs · 450 pages | [step4_questions_validation.json](file:///d:/Projects/poc-vision-rag/results/step4_questions_validation.json) |
-| **Step 5** | 4-bit `ColQwen2` Indexing | `1,047.11s` (`17.45m` wall; `16.69m` index) | `2.225 s/page` (`26.97 p/m`) | [colqwen2_4bit/metrics.json](file:///d:/Projects/poc-vision-rag/data/index/colqwen2_4bit/metrics.json) |
-| **Step 6a** | Phase 1 Retrieval (24 Qs) | `44.38s` load + `30.98s` search | **`1.291s/query`** (`0.70–3.22s`) | [colqwen2_4bit_eval.json](file:///d:/Projects/poc-vision-rag/results/colqwen2_4bit_eval.json) |
-| **Step 6b** | Phase 2 Local VLM QA (24 Qs) | `457.41s` (`7.62m`) | **`18.830s/query`** (`15.53s` warm) | [colqwen2_4bit_eval.json](file:///d:/Projects/poc-vision-rag/results/colqwen2_4bit_eval.json) |
+| **Step 2** | Corpus Audit | `4.224s` | `0.009 s/page` | `results/step2_corpus_audit.json` |
+| **Step 3** | 150 DPI Page Rendering | `40.50s` | `0.090 s/page` (`11.11 p/s`) | `data/pages/manifest.json` |
+| **Step 4** | Question Validation | `0.019s` | 24 Qs · 450 pages | `results/step4_questions_validation.json` |
+| **Step 5** | 4-bit `ColQwen2` Indexing | `1,047.11s` (`17.45m` wall; `16.69m` index) | `2.225 s/page` (`26.97 p/m`) | `data/index/colqwen2_4bit/metrics.json` |
+| **Step 6a** | Phase 1 Retrieval (24 Qs) | `44.38s` load + `30.98s` search | **`1.291s/query`** (`0.70–3.22s`) | `results/colqwen2_4bit_eval.json` |
+| **Step 6b** | Phase 2 Local VLM QA (24 Qs) | `457.41s` (`7.62m`) | **`18.830s/query`** (`15.53s` warm) | `results/colqwen2_4bit_eval.json` |
 
 ---
 
@@ -125,10 +125,10 @@ Across the `14` imperfect answerable questions (`4` partial + `10` wrong), **onl
 ---
 
 ### Full Step-by-Step Audit Trail (`docs/reports/`)
-- [step-00-poc-and-pipeline-purpose.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-00-poc-and-pipeline-purpose.md) — Pipeline & 7-step playbook
-- [step-01-reset-and-baseline.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-01-reset-and-baseline.md) — Clean baseline reset
-- [step-02-corpus-audit.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-02-corpus-audit.md) — 7-PDF / 450-page audit
-- [step-03-page-rendering.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-03-page-rendering.md) — 150 DPI rendering (`40.50s`, `142.13 MB`)
-- [step-04-benchmark-questions.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-04-benchmark-questions.md) — 24 shared questions (`b102fee`) validated
-- [step-05-indexing-and-vram-stress.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-05-indexing-and-vram-stress.md) — 4-bit vs. FP16 vs. CPU stress test
-- [step-06-retrieval-and-vlm-benchmark.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-06-retrieval-and-vlm-benchmark.md) — 24-question Retrieval & VLM QA scorecard
+- [step-00-poc-and-pipeline-purpose.md](reports/step-00-poc-and-pipeline-purpose.md) — Pipeline & 7-step playbook
+- [step-01-reset-and-baseline.md](reports/step-01-reset-and-baseline.md) — Clean baseline reset
+- [step-02-corpus-audit.md](reports/step-02-corpus-audit.md) — 7-PDF / 450-page audit
+- [step-03-page-rendering.md](reports/step-03-page-rendering.md) — 150 DPI rendering (`40.50s`, `142.13 MB`)
+- [step-04-benchmark-questions.md](reports/step-04-benchmark-questions.md) — 24 shared questions (`b102fee`) validated
+- [step-05-indexing-and-vram-stress.md](reports/step-05-indexing-and-vram-stress.md) — 4-bit vs. FP16 vs. CPU stress test
+- [step-06-retrieval-and-vlm-benchmark.md](reports/step-06-retrieval-and-vlm-benchmark.md) — 24-question Retrieval & VLM QA scorecard

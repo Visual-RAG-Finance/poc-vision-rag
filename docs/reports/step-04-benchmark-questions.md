@@ -15,7 +15,7 @@
 | **Validation Wall Time** | **`0.019 seconds`** (`0` errors across all 24 questions & 450 manifest pages) |
 | **Corpus Coverage** | **`7 / 7` PDFs covered** (`20` answerable + `4` out-of-scope traps) |
 | **Commands Run** | `git checkout HEAD -- data/questions.json` · `.\.venv\Scripts\python.exe -m src.evaluation.validate_questions` |
-| **Artifacts** | [questions.json](file:///d:/Projects/poc-vision-rag/data/questions.json) · [step4_questions_validation.json](file:///d:/Projects/poc-vision-rag/results/step4_questions_validation.json) |
+| **Artifacts** | [questions.json](../../data/questions.json) · `results/step4_questions_validation.json` |
 
 ---
 
@@ -28,8 +28,8 @@ Lock in and validate the **official shared 24-question ground-truth matrix** (co
 ## 2. How This Step Was Processed
 
 1. **Handoff Sync:** Restored the official shared team benchmark (`data/questions.json` from commit `b102fee` / `HEAD`) so our Step 6 GPU benchmark evaluates the exact same 24 questions as Saoly's VLM smoke test and Stories 1 & 2.
-2. **Automated Schema & Manifest Validation:** Ran [validate_questions.py](file:///d:/Projects/poc-vision-rag/src/evaluation/validate_questions.py) against our 450-page [manifest.json](file:///d:/Projects/poc-vision-rag/data/pages/manifest.json), verifying unique IDs, valid categories, exact `page_id` existence for all 20 answerable questions, and empty `expected_page_ids` + `NOT_COVERED` for all 4 out-of-scope traps.
-3. **Exported Telemetry:** Recorded category counts, per-PDF coverage, and validation runtime in [step4_questions_validation.json](file:///d:/Projects/poc-vision-rag/results/step4_questions_validation.json).
+2. **Automated Schema & Manifest Validation:** Ran [validate_questions.py](../../src/evaluation/validate_questions.py) against our 450-page `data/pages/manifest.json`, verifying unique IDs, valid categories, exact `page_id` existence for all 20 answerable questions, and empty `expected_page_ids` + `NOT_COVERED` for all 4 out-of-scope traps.
+3. **Exported Telemetry:** Recorded category counts, per-PDF coverage, and validation runtime in `results/step4_questions_validation.json`.
 
 ---
 

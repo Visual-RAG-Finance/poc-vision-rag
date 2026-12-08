@@ -16,7 +16,7 @@
 | **`colqwen2_fp16_probe`** *(20 pages)* | `14:00:03` → `14:07:01` | 26.88 | `390.03s` (**6.50 min**) | **416.91s** | **Ceiling Hit (`4,970 MiB` peak, 8.76× slower)** |
 | **4-Query `MaxSim` Sanity Check** | `14:07:34` → `14:08:18` | ~43s | `2.438s` *(4 queries)* | **~46s** | **4/4 in Top-2 (`2/4` Rank #1, `0.29–0.37s` warm)** |
 
-- **Artifacts:** [colqwen2_4bit/metrics.json](file:///d:/Projects/poc-vision-rag/data/index/colqwen2_4bit/metrics.json) · [colqwen2_fp16_probe/metrics.json](file:///d:/Projects/poc-vision-rag/data/index/colqwen2_fp16_probe/metrics.json) · [colqwen2_cpu_bf16_apple4p/metrics.json](file:///d:/Projects/poc-vision-rag/data/index/colqwen2_cpu_bf16_apple4p/metrics.json) · [step5_sanity_retrieval.json](file:///d:/Projects/poc-vision-rag/results/step5_sanity_retrieval.json)
+- **Artifacts:** `data/index/colqwen2_4bit/metrics.json` · `data/index/colqwen2_fp16_probe/metrics.json` · `data/index/colqwen2_cpu_bf16_apple4p/metrics.json` · `results/step5_sanity_retrieval.json`
 
 ---
 
