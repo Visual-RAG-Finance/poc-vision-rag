@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pymupdf
@@ -12,6 +13,7 @@ from PIL import Image
 from tqdm import tqdm
 
 from src.core.config import settings
+from src.core.progress import log_progress
 
 
 def render_pdfs(
@@ -31,8 +33,11 @@ def render_pdfs(
     zoom = dpi / 72.0
     matrix = pymupdf.Matrix(zoom, zoom)
 
+    started_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    total_png_bytes = 0
     t0 = time.perf_counter()
-    for pdf_path in pdf_files:
+    log_progress(f"Step 3 (Render Pages): {len(pdf_files)} PDFs at {dpi} DPI -> {out_dir}")
+    for idx, pdf_path in enumerate(pdf_files, start=1):
         doc_id = pdf_path.stem
         doc_out = out_dir / doc_id
         doc_out.mkdir(parents=True, exist_ok=True)
@@ -40,6 +45,7 @@ def render_pdfs(
         t_pdf = time.perf_counter()
         embedded_text_pages = 0
         skipped_pages = 0
+        pdf_png_bytes = 0
 
         with pymupdf.open(pdf_path) as doc:
             page_count = len(doc)
@@ -66,6 +72,8 @@ def render_pdfs(
                         pix.save(img_path)
                         width, height = pix.width, pix.height
 
+                pdf_png_bytes += img_path.stat().st_size
+
                 manifest.append(
                     {
                         "page_id": f"{doc_id}::p{page_num}",
@@ -81,26 +89,45 @@ def render_pdfs(
                 )
 
         pdf_elapsed = round(time.perf_counter() - t_pdf, 2)
+        total_png_bytes += pdf_png_bytes
+        sec_per_page = round(pdf_elapsed / page_count, 3) if page_count else None
+        png_disk_mb = round(pdf_png_bytes / (1024**2), 2)
+        is_scanned = embedded_text_pages == 0 and page_count > 0
         per_pdf_summary[doc_id] = {
             "filename": pdf_path.name,
             "page_count": page_count,
             "embedded_text_pages": embedded_text_pages,
             "image_only_pages": page_count - embedded_text_pages,
-            "is_scanned_pdf": embedded_text_pages == 0 and page_count > 0,
+            "is_scanned_pdf": is_scanned,
             "skipped_existing_pages": skipped_pages,
             "render_seconds": pdf_elapsed,
+            "sec_per_page": sec_per_page,
+            "png_disk_mb": png_disk_mb,
         }
+        doc_type = "SCANNED" if is_scanned else "digital"
+        log_progress(
+            f"[{idx}/{len(pdf_files)}] {pdf_path.name}: {page_count} pages in {pdf_elapsed}s "
+            f"({sec_per_page}s/p, {png_disk_mb:.2f} MB PNGs, {doc_type})"
+        )
 
     elapsed = round(time.perf_counter() - t0, 2)
+    completed_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    total_sec_per_page = round(elapsed / len(manifest), 3) if manifest else None
+    total_png_mb = round(total_png_bytes / (1024**2), 2)
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(
         json.dumps(
             {
+                "started_at": started_at,
+                "completed_at": completed_at,
                 "dpi": dpi,
                 "max_image_side": max_image_side,
                 "num_pdfs": len(pdf_files),
                 "num_pages": len(manifest),
                 "render_seconds": elapsed,
+                "sec_per_page": total_sec_per_page,
+                "pages_per_sec": round(len(manifest) / elapsed, 2) if elapsed > 0 else None,
+                "png_disk_mb": total_png_mb,
                 "per_pdf": per_pdf_summary,
                 "pages": manifest,
             },
@@ -108,9 +135,9 @@ def render_pdfs(
         ),
         encoding="utf-8",
     )
-    print(
-        f"Rendered {len(manifest)} pages from {len(pdf_files)} PDFs "
-        f"in {elapsed}s -> {manifest_path}"
+    log_progress(
+        f"Rendered {len(manifest)} pages from {len(pdf_files)} PDFs in {elapsed}s "
+        f"({total_sec_per_page}s/p, {total_png_mb:.2f} MB) -> {manifest_path}"
     )
     return manifest
 

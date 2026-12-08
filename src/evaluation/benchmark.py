@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 from src.core.config import settings
 from src.core.model_loader import load_retriever, unload_retriever
+from src.core.progress import log_progress
 from src.qa.vlm import ask_local_vlm
 from src.retrieval.retriever import load_index, retrieve_top_k
 
@@ -20,13 +23,22 @@ def summarize_benchmark_rows(
     run_name: str,
     model_id: str,
     quant: str,
+    started_at: str | None = None,
+    completed_at: str | None = None,
+    retriever_load_seconds: float | None = None,
+    total_retrieval_seconds: float | None = None,
+    total_vlm_seconds: float | None = None,
+    total_benchmark_seconds: float | None = None,
 ) -> dict:
-    """Compute aggregate retrieval and VLM refusal metrics from per-question rows."""
+    """Compute aggregate retrieval, latency, and VLM refusal metrics from per-question rows."""
     answerable = [r for r in rows if not r["is_out_of_scope"]]
     out_of_scope = [r for r in rows if r["is_out_of_scope"]]
     cat_stats: dict[str, list[float]] = defaultdict(list)
-    for r in answerable:
-        cat_stats[r["category"]].append(float(r["hit_at_5"]))
+    cat_rows: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        cat_rows[r["category"]].append(r)
+        if not r["is_out_of_scope"]:
+            cat_stats[r["category"]].append(float(r["hit_at_5"]))
 
     n = len(answerable)
     oos_n = len(out_of_scope)
@@ -34,9 +46,41 @@ def summarize_benchmark_rows(
     refusals = sum(
         1 for r in vlm_answered_oos if r["vlm_answer"].strip().upper().startswith("NOT_COVERED")
     )
+    ret_times = [r["retrieval_seconds"] for r in rows if r.get("retrieval_seconds") is not None]
     vlm_times = [r["vlm_seconds"] for r in rows if r.get("vlm_seconds") is not None]
+    e2e_times = [
+        r["retrieval_seconds"] + r["vlm_seconds"]
+        for r in rows
+        if r.get("retrieval_seconds") is not None and r.get("vlm_seconds") is not None
+    ]
+
+    by_category: dict[str, dict] = {}
+    for cat, crows in cat_rows.items():
+        c_ans = [r for r in crows if not r["is_out_of_scope"]]
+        c_oos = [r for r in crows if r["is_out_of_scope"]]
+        c_oos_answered = [r for r in c_oos if r.get("vlm_answer")]
+        c_refusals = sum(
+            1 for r in c_oos_answered if r["vlm_answer"].strip().upper().startswith("NOT_COVERED")
+        )
+        c_ret = [r["retrieval_seconds"] for r in crows if r.get("retrieval_seconds") is not None]
+        c_vlm = [r["vlm_seconds"] for r in crows if r.get("vlm_seconds") is not None]
+        cn = len(c_ans)
+        by_category[cat] = {
+            "count": len(crows),
+            "hit_at_1": round(sum(r["hit_at_1"] for r in c_ans) / cn, 4) if cn else None,
+            "hit_at_3": round(sum(r["hit_at_3"] for r in c_ans) / cn, 4) if cn else None,
+            "hit_at_5": round(sum(r["hit_at_5"] for r in c_ans) / cn, 4) if cn else None,
+            "mrr": round(sum(r["mrr"] for r in c_ans) / cn, 4) if cn else None,
+            "avg_retrieval_seconds": round(sum(c_ret) / len(c_ret), 3) if c_ret else None,
+            "avg_vlm_seconds": round(sum(c_vlm) / len(c_vlm), 3) if c_vlm else None,
+            "out_of_scope_refusal_rate": (
+                round(c_refusals / len(c_oos_answered), 4) if c_oos_answered else None
+            ),
+        }
 
     return {
+        "started_at": started_at,
+        "completed_at": completed_at,
         "run_name": run_name,
         "model_id": model_id,
         "quant": quant,
@@ -48,16 +92,24 @@ def summarize_benchmark_rows(
         "hit_at_5": round(sum(r["hit_at_5"] for r in answerable) / n, 4) if n else None,
         "avg_recall_at_k": round(sum(r["recall_at_k"] for r in answerable) / n, 4) if n else None,
         "mrr": round(sum(r["mrr"] for r in answerable) / n, 4) if n else None,
-        "avg_retrieval_seconds": round(sum(r["retrieval_seconds"] for r in rows) / len(rows), 3)
-        if rows
-        else None,
+        "retriever_load_seconds": retriever_load_seconds,
+        "total_retrieval_seconds": total_retrieval_seconds,
+        "total_vlm_seconds": total_vlm_seconds,
+        "total_benchmark_seconds": total_benchmark_seconds,
+        "avg_retrieval_seconds": round(sum(ret_times) / len(ret_times), 3) if ret_times else None,
+        "min_retrieval_seconds": round(min(ret_times), 3) if ret_times else None,
+        "max_retrieval_seconds": round(max(ret_times), 3) if ret_times else None,
         "avg_vlm_seconds": round(sum(vlm_times) / len(vlm_times), 3) if vlm_times else None,
+        "min_vlm_seconds": round(min(vlm_times), 3) if vlm_times else None,
+        "max_vlm_seconds": round(max(vlm_times), 3) if vlm_times else None,
+        "avg_end_to_end_seconds": round(sum(e2e_times) / len(e2e_times), 3) if e2e_times else None,
         "out_of_scope_refusal_rate": round(refusals / len(vlm_answered_oos), 4)
         if vlm_answered_oos
         else None,
         "hit_at_5_by_category": {
             cat: round(sum(vals) / len(vals), 4) for cat, vals in cat_stats.items()
         },
+        "by_category": by_category,
     }
 
 
@@ -70,21 +122,37 @@ def evaluate_run(
     vlm_model: str,
     vlm_max_image_side: int | None = None,
 ) -> dict:
+    started_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    t_total = time.perf_counter()
+
     metrics, pages, doc_embs = load_index(run_name)
     questions: list[dict] = json.loads(questions_path.read_text(encoding="utf-8"))
+    log_progress(
+        f"Step 6 (Benchmark): run='{run_name}' | {len(questions)} questions | "
+        f"top_k={top_k} | ask_vlm={ask_vlm} (vlm={vlm_model}, vlm_top_k={vlm_top_k})"
+    )
 
     # Phase 1: Retrieve top-k pages for all questions while only the retriever is in VRAM.
+    log_progress(
+        f"Phase 1 (Retrieval): loading {metrics['model_family']} ({metrics['model_id']}, "
+        f"quant={metrics['quant']})..."
+    )
+    t_load = time.perf_counter()
     model, processor, device = load_retriever(
         model_family=metrics["model_family"],
         quant=metrics["quant"],
         model_id_override=metrics["model_id"],
     )
+    retriever_load_seconds = round(time.perf_counter() - t_load, 2)
+    log_progress(f"Loaded retriever in {retriever_load_seconds}s")
 
     retrieved_per_question: list[list[dict]] = []
     rows: list[dict] = []
+    total_retrieval_seconds = 0.0
 
+    t_ret = time.perf_counter()
     try:
-        for q in questions:
+        for idx, q in enumerate(questions, start=1):
             hits, ret_s = retrieve_top_k(
                 query=q["question"],
                 model=model,
@@ -138,15 +206,36 @@ def evaluate_run(
                     "expected_answer": q.get("expected_answer", ""),
                 }
             )
+            top1_label = f"{hits[0]['filename']} p.{hits[0]['page_num']}" if hits else "none"
+            top1_score = hits[0]["score"] if hits else 0.0
+            hit_status = (
+                "OOS"
+                if is_out_of_scope
+                else ("HIT@1" if hit_at_1 else ("HIT@5" if hit_at_5 else "MISS"))
+            )
+            log_progress(
+                f"[Phase 1 | Retrieval {idx}/{len(questions)}] {q['id']} ({q['category']}) -> "
+                f"top-1: {top1_label} (score={top1_score}) | {hit_status} | {ret_s}s"
+            )
     finally:
+        total_retrieval_seconds = round(time.perf_counter() - t_ret, 2)
+        log_progress(
+            f"Phase 1 complete in {total_retrieval_seconds}s — unloading retriever from VRAM..."
+        )
         # Release retriever GPU memory before invoking Ollama VLM on 4 GB VRAM GPUs.
         unload_retriever(model, processor)
         model = None
         processor = None
 
     # Phase 2: Run local Ollama VLM QA with full VRAM available.
+    total_vlm_seconds: float | None = None
     if ask_vlm:
-        for row, hits in zip(rows, retrieved_per_question, strict=True):
+        log_progress(
+            f"Phase 2 (VLM QA): running {vlm_model} on {len(rows)} questions "
+            f"(vlm_top_k={vlm_top_k}, max_image_side={vlm_max_image_side})..."
+        )
+        t_vlm = time.perf_counter()
+        for idx, (row, hits) in enumerate(zip(rows, retrieved_per_question, strict=True), start=1):
             answer, vlm_s = ask_local_vlm(
                 row["question"],
                 hits[:vlm_top_k],
@@ -155,12 +244,29 @@ def evaluate_run(
             )
             row["vlm_answer"] = answer
             row["vlm_seconds"] = vlm_s
+            single_line = " ".join(answer.split())
+            preview = single_line[:77] + "..." if len(single_line) > 80 else single_line
+            log_progress(
+                f"[Phase 2 | VLM {idx}/{len(rows)}] {row['id']} ({row['category']}) | "
+                f"{vlm_s}s | answer: {preview}"
+            )
+        total_vlm_seconds = round(time.perf_counter() - t_vlm, 2)
+        log_progress(f"Phase 2 complete in {total_vlm_seconds}s")
+
+    total_benchmark_seconds = round(time.perf_counter() - t_total, 2)
+    completed_at = datetime.now().astimezone().isoformat(timespec="seconds")
 
     summary = summarize_benchmark_rows(
         rows,
         run_name=run_name,
         model_id=metrics["model_id"],
         quant=metrics["quant"],
+        started_at=started_at,
+        completed_at=completed_at,
+        retriever_load_seconds=retriever_load_seconds,
+        total_retrieval_seconds=total_retrieval_seconds,
+        total_vlm_seconds=total_vlm_seconds,
+        total_benchmark_seconds=total_benchmark_seconds,
     )
 
     settings.results_dir.mkdir(parents=True, exist_ok=True)
@@ -173,9 +279,9 @@ def evaluate_run(
         writer.writeheader()
         writer.writerows(rows)
 
+    log_progress(f"Benchmark complete in {total_benchmark_seconds}s -> {json_path} & {csv_path}")
     print("\n=== Benchmark Summary ===")
     print(json.dumps(summary, indent=2))
-    print(f"Saved detailed results -> {json_path} & {csv_path}")
     return summary
 
 

@@ -13,6 +13,7 @@ import torch
 from PIL import Image
 
 from src.evaluation.benchmark import summarize_benchmark_rows
+from src.indexing.audit_corpus import audit_corpus
 from src.indexing.index_pages import build_per_pdf_metrics, index_pages
 from src.indexing.render_pages import render_pdfs
 from src.qa.vlm import ask_local_vlm, encode_page_image_data_url
@@ -38,6 +39,23 @@ def _create_sample_pdfs(pdf_dir: Path) -> None:
     scanned.close()
 
 
+def test_audit_corpus_counts_digital_and_scanned_pdfs(tmp_path: Path) -> None:
+    pdf_dir = tmp_path / "pdfs"
+    out_json = tmp_path / "results" / "step2_corpus_audit.json"
+    _create_sample_pdfs(pdf_dir)
+
+    report = audit_corpus(pdf_dir=pdf_dir, out_path=out_json)
+    assert report["num_pdfs"] == 2
+    assert report["total_pages"] == 3
+    assert report["digital_pdfs"] == 1
+    assert report["scanned_pdfs"] == 1
+    assert report["embedded_text_pages"] == 2
+    assert report["image_only_pages"] == 1
+    assert report["audit_seconds"] >= 0.0
+    assert report["started_at"]
+    assert out_json.exists()
+
+
 def test_render_pdfs_detects_scans_and_skips_existing(tmp_path: Path) -> None:
     pdf_dir = tmp_path / "pdfs"
     out_dir = tmp_path / "pages"
@@ -49,6 +67,9 @@ def test_render_pdfs_detects_scans_and_skips_existing(tmp_path: Path) -> None:
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["num_pdfs"] == 2
     assert manifest["num_pages"] == 3
+    assert manifest["started_at"]
+    assert manifest["sec_per_page"] is not None
+    assert manifest["png_disk_mb"] >= 0.0
     assert manifest["per_pdf"]["digital_report"]["is_scanned_pdf"] is False
     assert manifest["per_pdf"]["digital_report"]["embedded_text_pages"] == 2
     assert manifest["per_pdf"]["scanned_statement"]["is_scanned_pdf"] is True
@@ -126,6 +147,9 @@ def test_build_per_pdf_metrics_and_resume_checkpoint(tmp_path: Path, monkeypatch
     )
     assert m2["pages_indexed"] == 3
     assert m2["total_vectors"] == 24
+    assert m2["started_at"]
+    assert m2["completed_at"]
+    assert m2["total_wall_seconds"] >= 0.0
     assert set(m2["per_pdf"].keys()) == {"digital_report", "scanned_statement"}
 
     saved = torch.load(out_dir / "embeddings.pt", map_location="cpu", weights_only=False)
@@ -191,6 +215,9 @@ def test_summarize_benchmark_rows_computes_refusal_rate() -> None:
     assert summary["hit_at_1"] == 1.0
     assert summary["out_of_scope_refusal_rate"] == 0.5
     assert summary["avg_vlm_seconds"] == 2.667
+    assert summary["avg_end_to_end_seconds"] == 3.167
+    assert summary["by_category"]["digital_prose"]["hit_at_1"] == 1.0
+    assert summary["by_category"]["out_of_scope"]["out_of_scope_refusal_rate"] == 0.5
 
 
 def test_encode_page_image_data_url_resizes_to_jpeg_and_supports_raw_png(tmp_path: Path) -> None:

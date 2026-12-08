@@ -6,6 +6,7 @@ import argparse
 import json
 import time
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,7 @@ from src.core.model_loader import (
     resolve_model_id,
     unload_retriever,
 )
+from src.core.progress import log_progress
 
 
 def build_per_pdf_metrics(
@@ -75,6 +77,7 @@ def _save_checkpoint(
     index_seconds: float,
     load_vram: dict[str, float],
     peak_vram: dict[str, float],
+    started_at: str | None = None,
 ) -> dict[str, Any]:
     emb_path = out_dir / "embeddings.pt"
     torch.save({"pages": indexed_pages, "embeddings": embeddings}, emb_path)
@@ -87,6 +90,8 @@ def _save_checkpoint(
     per_pdf = build_per_pdf_metrics(indexed_pages, embeddings, per_pdf_seconds)
 
     metrics: dict[str, Any] = {
+        "started_at": started_at,
+        "completed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "model_family": model_family,
         "model_id": model_id,
         "quant": quant,
@@ -98,6 +103,7 @@ def _save_checkpoint(
         "oom_error": oom_error,
         "load_seconds": load_seconds,
         "index_seconds": round(index_seconds, 2),
+        "total_wall_seconds": round(load_seconds + index_seconds, 2),
         "index_minutes": round(index_seconds / 60.0, 2),
         "sec_per_page": round(index_seconds / num_indexed, 3) if num_indexed else None,
         "pages_per_min": round((num_indexed / index_seconds) * 60, 2)
@@ -169,11 +175,18 @@ def index_pages(
             prior_index_seconds = float(prior_metrics.get("index_seconds", 0.0))
             for doc_id, stats in prior_metrics.get("per_pdf", {}).items():
                 per_pdf_seconds[doc_id] = float(stats.get("index_seconds", 0.0))
-        print(f"Resuming run '{out_dir.name}': loaded {len(indexed_pages)} already-indexed pages.")
+        log_progress(
+            f"Resuming run '{out_dir.name}': loaded {len(indexed_pages)} already-indexed pages."
+        )
 
+    started_at = datetime.now().astimezone().isoformat(timespec="seconds")
     remaining_pages = [p for p in pages if p["page_id"] not in indexed_ids]
 
-    print(f"Loading {model_family} ({model_id}) in quant={quant}...")
+    log_progress(
+        f"Step 5 (Index Pages): run='{out_dir.name}' | model={model_family} ({model_id}) | "
+        f"quant={quant} | batch_size={batch_size} | "
+        f"pages={len(remaining_pages)}/{len(pages)} remaining"
+    )
     t_load = time.perf_counter()
     model: Any = None
     processor: Any = None
@@ -186,7 +199,7 @@ def index_pages(
         if is_cuda_oom_error(exc):
             load_seconds = round(time.perf_counter() - t_load, 2)
             oom_error = f"CUDA OOM during model load ({model_id}, quant={quant}): {exc}"
-            print(f"\n[OOM CEILING HIT DURING LOAD] {oom_error}")
+            log_progress(f"[OOM CEILING HIT DURING LOAD] {oom_error}")
             metrics = _save_checkpoint(
                 out_dir,
                 indexed_pages,
@@ -203,6 +216,11 @@ def index_pages(
                 index_seconds=prior_index_seconds,
                 load_vram=get_gpu_stats_mb(),
                 peak_vram=get_gpu_stats_mb(),
+                started_at=started_at,
+            )
+            log_progress(
+                f"Indexing aborted (OOM during load): {metrics['pages_indexed']}/{len(pages)} "
+                f"pages -> {out_dir}"
             )
             print("\n=== Indexing Metrics ===")
             print(json.dumps(metrics, indent=2))
@@ -211,7 +229,7 @@ def index_pages(
 
     load_seconds = round(time.perf_counter() - t_load, 2)
     load_vram = get_gpu_stats_mb()
-    print(f"Loaded in {load_seconds}s | VRAM: {load_vram}")
+    log_progress(f"Loaded retriever in {load_seconds}s | VRAM: {load_vram}")
 
     t_index = time.perf_counter()
     pages_since_checkpoint = 0
@@ -248,6 +266,8 @@ def index_pages(
                 torch.cuda.empty_cache()
 
             if checkpoint_every > 0 and (pages_since_checkpoint >= checkpoint_every or doc_changed):
+                elapsed_s = prior_index_seconds + (time.perf_counter() - t_index)
+                ckpt_peak = get_gpu_stats_mb()
                 _save_checkpoint(
                     out_dir,
                     indexed_pages,
@@ -261,15 +281,26 @@ def index_pages(
                     total_pages_requested=len(pages),
                     oom_error=None,
                     load_seconds=load_seconds,
-                    index_seconds=prior_index_seconds + (time.perf_counter() - t_index),
+                    index_seconds=elapsed_s,
                     load_vram=load_vram,
-                    peak_vram=get_gpu_stats_mb(),
+                    peak_vram=ckpt_peak,
+                    started_at=started_at,
+                )
+                pct = (len(indexed_pages) / len(pages)) * 100 if pages else 100.0
+                sec_p = elapsed_s / len(indexed_pages) if indexed_pages else 0.0
+                log_progress(
+                    f"Checkpoint: {len(indexed_pages)}/{len(pages)} pages ({pct:.1f}%) | "
+                    f"last={batch_meta[-1]['filename']} p.{batch_meta[-1]['page_num']} | "
+                    f"elapsed={elapsed_s:.1f}s ({sec_p:.2f}s/p) | "
+                    f"peak VRAM={ckpt_peak['peak_allocated_mb']:.0f}/"
+                    f"{ckpt_peak['peak_reserved_mb']:.0f} MiB",
+                    use_tqdm=True,
                 )
                 pages_since_checkpoint = 0
     except Exception as exc:
         if is_cuda_oom_error(exc):
             oom_error = f"CUDA OOM at page {len(indexed_pages) + 1}/{len(pages)}: {exc}"
-            print(f"\n[OOM CEILING HIT] {oom_error}")
+            log_progress(f"[OOM CEILING HIT] {oom_error}", use_tqdm=True)
         else:
             raise
     finally:
@@ -293,6 +324,12 @@ def index_pages(
         index_seconds=total_index_seconds,
         load_vram=load_vram,
         peak_vram=peak_vram,
+        started_at=started_at,
+    )
+    log_progress(
+        f"Indexing finished: {metrics['pages_indexed']}/{len(pages)} pages in "
+        f"{metrics['total_wall_seconds']}s wall ({metrics['sec_per_page']}s/p, "
+        f"{metrics['index_disk_mb']} MB) -> {out_dir}"
     )
     print("\n=== Indexing Metrics ===")
     print(json.dumps(metrics, indent=2))

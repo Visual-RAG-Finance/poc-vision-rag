@@ -6,6 +6,7 @@ import argparse
 
 from src.core.config import settings
 from src.core.model_loader import load_retriever, unload_retriever
+from src.core.progress import log_progress
 from src.qa.vlm import ask_local_vlm
 from src.retrieval.retriever import load_index, retrieve_top_k
 
@@ -27,7 +28,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    log_progress(f"Loading index '{args.run_name}'...")
     metrics, pages, doc_embs = load_index(args.run_name)
+    log_progress(
+        f"Loading retriever {metrics['model_family']} "
+        f"({metrics['model_id']}, quant={metrics['quant']})..."
+    )
     model, processor, device = load_retriever(
         model_family=metrics["model_family"],
         quant=metrics["quant"],
@@ -35,6 +41,7 @@ def main() -> None:
     )
 
     try:
+        log_progress(f"Retrieving top-{args.top_k} pages across {len(pages)} indexed pages...")
         hits, ret_s = retrieve_top_k(
             query=args.query,
             model=model,
@@ -45,6 +52,7 @@ def main() -> None:
             top_k=args.top_k,
         )
     finally:
+        log_progress("Unloading retriever from VRAM...")
         unload_retriever(model, processor)
         model = None
         processor = None
@@ -54,6 +62,10 @@ def main() -> None:
         print(f"  #{h['rank']} [{h['score']:.4f}] {h['filename']} p.{h['page_num']}")
 
     if args.ask_vlm:
+        log_progress(
+            f"Calling local Ollama VLM ({args.vlm_model}, "
+            f"max_image_side={args.vlm_max_image_side})..."
+        )
         answer, vlm_s = ask_local_vlm(
             args.query,
             hits,

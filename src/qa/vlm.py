@@ -91,7 +91,7 @@ def ask_local_vlm(
     }
 
     t0 = time.perf_counter()
-    with httpx.Client(timeout=180.0) as client:
+    with httpx.Client(timeout=180.0, trust_env=False) as client:
         resp = client.post(f"{settings.ollama_base_url.rstrip('/')}/chat/completions", json=payload)
         resp.raise_for_status()
         answer = resp.json()["choices"][0]["message"]["content"].strip()
