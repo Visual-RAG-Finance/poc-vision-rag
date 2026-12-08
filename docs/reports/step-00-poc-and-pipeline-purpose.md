@@ -122,12 +122,12 @@ flowchart TD
 | Step | Name | Ticket | Status |
 | :---: | :--- | :---: | :---: |
 | **1** | Reset Old Dataset & Baseline | Prep | Done |
-| **2** | Audit New PDF Corpus | `SCRUM-206` | Next |
-| **3** | Render Pages to PNGs | `SCRUM-206` | Pending |
-| **4** | Build & Verify Benchmark Questions | `SCRUM-208` | Pending |
-| **5** | 4-bit Indexing & FP16 VRAM Probe | `SCRUM-206`, `SCRUM-207` | Pending |
-| **6** | Retrieval & End-to-End VLM QA Benchmark | `SCRUM-208` | Pending |
-| **7** | Compile Final Advisor PoC Report | `SCRUM-209` | Pending |
+| **2** | Audit New PDF Corpus | `SCRUM-206` | Done |
+| **3** | Render Pages to PNGs | `SCRUM-206` | Done |
+| **4** | Build & Verify Benchmark Questions | `SCRUM-208` | Done |
+| **5** | 4-bit Indexing & FP16 VRAM Probe | `SCRUM-206`, `SCRUM-207` | Done |
+| **6** | Retrieval & End-to-End VLM QA Benchmark | `SCRUM-208` | Done |
+| **7** | Compile Final Advisor PoC Report | `SCRUM-209` | Done |
 
 ---
 
@@ -176,9 +176,10 @@ flowchart TD
 - **How we process this step:**
   1. Author 20–25 questions covering all 6 required categories: digital prose (4), complex tables (4), visual-only charts (5), scanned PDF pages (4), multi-value calculations (3), and out-of-scope traps (4–5).
   2. Open each target PNG directly to verify that `expected_page_ids` (`<doc_id>::p<N>`) and `expected_answer` (exact numbers, signs, and units) match what is visible on the page.
-  3. Confirm out-of-scope traps have `expected_page_ids: []` and `expected_answer: "NOT_COVERED"`.
-- **Output & Report:** `data/questions.json` and `docs/reports/step-04-benchmark-questions.md`
-- **Done when:** All 6 categories are covered and every single question's ground-truth page ID and answer is visually verified.
+  3. Confirm out-of-scope traps have `expected_page_ids: []` and `expected_answer: "NOT_COVERED"`, then validate with:
+     `uv run python -m src.evaluation.validate_questions`
+- **Output & Report:** `data/questions.json`, `results/step4_questions_validation.json`, and `docs/reports/step-04-benchmark-questions.md`
+- **Done when:** All 6 categories are covered, `validate_questions` passes with 0 errors, and every question's ground-truth page ID and answer are visually verified.
 
 ---
 
@@ -232,7 +233,7 @@ To make compiling the final Capstone I advisor report effortless, **every step a
 | **1** | [step-01-reset-and-baseline.md](file:///d:/Projects/poc-vision-rag/docs/reports/step-01-reset-and-baseline.md) | Timestamp, environment checks (`ruff`, `pytest`, `nvidia-smi` GPU/VRAM) |
 | **2** | `results/step2_corpus_audit.json` (`src/indexing/audit_corpus.py`) | `started_at`, `completed_at`, `audit_seconds`, `num_pdfs`, `total_pages`, `total_size_mb`, `digital_pdfs`, `scanned_pdfs`, per-PDF scan counts & `audit_seconds` |
 | **3** | `data/pages/manifest.json` (`src/indexing/render_pages.py`) | `started_at`, `completed_at`, `render_seconds`, `sec_per_page`, `pages_per_sec`, `png_disk_mb`, per-PDF render seconds & `png_disk_mb` |
-| **4** | `data/questions.json` + step report | Question counts across all 6 categories, verification time, verified `expected_page_ids` & `expected_answer` |
+| **4** | `results/step4_questions_validation.json` (`src/evaluation/validate_questions.py`) | `started_at`, `completed_at`, `validation_seconds`, `counts_by_category`, `counts_by_doc`, `covered_docs`, `uncovered_docs`, `errors` |
 | **5** | `data/index/<run>/metrics.json` (`src/indexing/index_pages.py`) | `started_at`, `completed_at`, `load_seconds`, `index_seconds`, `total_wall_seconds`, `sec_per_page`, `pages_per_min`, `load_vram_mb`, `peak_vram_mb`, `avg_vectors_per_page`, `index_disk_mb`, `index_ram_mb`, per-PDF `index_minutes` |
 | **6** | `results/<run>_eval.json` & `.csv` (`src/evaluation/benchmark.py`) | `started_at`, `completed_at`, `retriever_load_seconds`, `total_retrieval_seconds`, `total_vlm_seconds`, `total_benchmark_seconds`, min/avg/max retrieval & VLM latency, `avg_end_to_end_seconds`, `Hit@1/3/5`, `MRR`, `out_of_scope_refusal_rate`, full `by_category` breakdown |
 | **7** | `vision-first-findings.md` + `docs/POC3_ADVISOR_REPORT.md` | Synthesized end-to-end timeline, hardware ceiling table, accuracy scorecard, failure modes, and Go/No-Go verdict |

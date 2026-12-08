@@ -14,6 +14,8 @@ import pymupdf
 from src.core.config import settings
 from src.core.progress import log_progress
 
+ESTIMATED_4BIT_SEC_PER_PAGE = 2.8
+
 
 def audit_corpus(pdf_dir: Path, out_path: Path | None = None) -> dict[str, Any]:
     """Inspect all PDFs in ``pdf_dir`` and return corpus telemetry + wall-clock timing."""
@@ -32,6 +34,7 @@ def audit_corpus(pdf_dir: Path, out_path: Path | None = None) -> dict[str, Any]:
     scanned_pdfs = 0
     total_embedded_text_pages = 0
     total_image_only_pages = 0
+    total_landscape_pages = 0
 
     for idx, pdf_path in enumerate(pdf_files, start=1):
         t_pdf = time.perf_counter()
@@ -40,17 +43,28 @@ def audit_corpus(pdf_dir: Path, out_path: Path | None = None) -> dict[str, Any]:
 
         embedded_text_pages = 0
         pages_with_images = 0
+        landscape_pages = 0
+        pdf_title = ""
+        first_page_snippet = ""
         with pymupdf.open(pdf_path) as doc:
             page_count = len(doc)
-            for page in doc:
-                if page.get_text("text").strip():
+            pdf_title = (doc.metadata.get("title") or "").strip() if doc.metadata else ""
+            for page_idx, page in enumerate(doc):
+                text = page.get_text("text").strip()
+                if text:
                     embedded_text_pages += 1
+                    if page_idx == 0:
+                        normalized = " ".join(text.split())
+                        first_page_snippet = normalized[:120]
                 if len(page.get_images(full=False)) > 0:
                     pages_with_images += 1
+                if page.rect.width > page.rect.height:
+                    landscape_pages += 1
 
         image_only_pages = page_count - embedded_text_pages
         is_scanned = embedded_text_pages == 0 and page_count > 0
         pdf_seconds = round(time.perf_counter() - t_pdf, 3)
+        est_4bit_min = round((page_count * ESTIMATED_4BIT_SEC_PER_PAGE) / 60.0, 2)
 
         if is_scanned:
             scanned_pdfs += 1
@@ -61,26 +75,32 @@ def audit_corpus(pdf_dir: Path, out_path: Path | None = None) -> dict[str, Any]:
         total_size_mb = round(total_size_mb + file_size_mb, 2)
         total_embedded_text_pages += embedded_text_pages
         total_image_only_pages += image_only_pages
+        total_landscape_pages += landscape_pages
 
         per_pdf[doc_id] = {
             "filename": pdf_path.name,
+            "pdf_title": pdf_title,
+            "first_page_snippet": first_page_snippet,
             "page_count": page_count,
             "file_size_mb": file_size_mb,
             "embedded_text_pages": embedded_text_pages,
             "image_only_pages": image_only_pages,
             "is_scanned_pdf": is_scanned,
             "pages_with_images": pages_with_images,
+            "landscape_pages": landscape_pages,
+            "estimated_4bit_index_minutes": est_4bit_min,
             "audit_seconds": pdf_seconds,
         }
         doc_type = "SCANNED" if is_scanned else "digital"
         log_progress(
             f"[{idx}/{len(pdf_files)}] {pdf_path.name} -> {page_count} pages | "
             f"{file_size_mb:.2f} MB | {doc_type} (text={embedded_text_pages}, "
-            f"image_only={image_only_pages}) | {pdf_seconds}s"
+            f"image_only={image_only_pages}, landscape={landscape_pages}) | {pdf_seconds}s"
         )
 
     audit_seconds = round(time.perf_counter() - t0, 3)
     completed_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    total_est_4bit_min = round((total_pages * ESTIMATED_4BIT_SEC_PER_PAGE) / 60.0, 1)
 
     report: dict[str, Any] = {
         "started_at": started_at,
@@ -93,6 +113,8 @@ def audit_corpus(pdf_dir: Path, out_path: Path | None = None) -> dict[str, Any]:
         "scanned_pdfs": scanned_pdfs,
         "embedded_text_pages": total_embedded_text_pages,
         "image_only_pages": total_image_only_pages,
+        "landscape_pages": total_landscape_pages,
+        "estimated_4bit_index_minutes": total_est_4bit_min,
         "per_pdf": per_pdf,
     }
 

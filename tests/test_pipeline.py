@@ -13,6 +13,7 @@ import torch
 from PIL import Image
 
 from src.evaluation.benchmark import summarize_benchmark_rows
+from src.evaluation.validate_questions import validate_questions
 from src.indexing.audit_corpus import audit_corpus
 from src.indexing.index_pages import build_per_pdf_metrics, index_pages
 from src.indexing.render_pages import render_pdfs
@@ -51,6 +52,9 @@ def test_audit_corpus_counts_digital_and_scanned_pdfs(tmp_path: Path) -> None:
     assert report["scanned_pdfs"] == 1
     assert report["embedded_text_pages"] == 2
     assert report["image_only_pages"] == 1
+    assert report["landscape_pages"] == 0
+    assert report["estimated_4bit_index_minutes"] >= 0.0
+    assert "pdf_title" in report["per_pdf"]["digital_report"]
     assert report["audit_seconds"] >= 0.0
     assert report["started_at"]
     assert out_json.exists()
@@ -218,6 +222,54 @@ def test_summarize_benchmark_rows_computes_refusal_rate() -> None:
     assert summary["avg_end_to_end_seconds"] == 3.167
     assert summary["by_category"]["digital_prose"]["hit_at_1"] == 1.0
     assert summary["by_category"]["out_of_scope"]["out_of_scope_refusal_rate"] == 0.5
+
+
+def test_validate_questions_accepts_valid_and_rejects_bad_page_id(tmp_path: Path) -> None:
+    import pytest
+
+    pdf_dir = tmp_path / "pdfs"
+    pages_dir = tmp_path / "pages"
+    _create_sample_pdfs(pdf_dir)
+    render_pdfs(pdf_dir=pdf_dir, out_dir=pages_dir, dpi=72)
+    manifest_path = pages_dir / "manifest.json"
+
+    valid_q = [
+        {
+            "id": "Q01",
+            "category": "digital_prose",
+            "question": "What was revenue?",
+            "expected_page_ids": ["digital_report::p1"],
+            "expected_answer": "$14,200M",
+        },
+        {
+            "id": "Q21",
+            "category": "out_of_scope",
+            "question": "What will revenue be in FY2030?",
+            "expected_page_ids": [],
+            "expected_answer": "NOT_COVERED",
+        },
+    ]
+    q_path = tmp_path / "questions.json"
+    q_path.write_text(json.dumps(valid_q), encoding="utf-8")
+    out_json = tmp_path / "results" / "val.json"
+    report = validate_questions(q_path, manifest_path, out_path=out_json)
+    assert report["total_questions"] == 2
+    assert report["answerable_questions"] == 1
+    assert report["out_of_scope_questions"] == 1
+    assert out_json.exists()
+
+    bad_q = [
+        {
+            "id": "Q01",
+            "category": "digital_prose",
+            "question": "Bad page ref",
+            "expected_page_ids": ["digital_report::p99"],
+            "expected_answer": "None",
+        }
+    ]
+    q_path.write_text(json.dumps(bad_q), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown page_id"):
+        validate_questions(q_path, manifest_path)
 
 
 def test_encode_page_image_data_url_resizes_to_jpeg_and_supports_raw_png(tmp_path: Path) -> None:
