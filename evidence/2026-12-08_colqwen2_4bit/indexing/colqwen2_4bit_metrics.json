@@ -1,0 +1,103 @@
+{
+  "started_at": "2026-12-08T13:42:09+07:00",
+  "completed_at": "2026-12-08T13:59:37+07:00",
+  "model_family": "colqwen2",
+  "model_id": "vidore/colqwen2-v1.0",
+  "quant": "4bit",
+  "batch_size": 1,
+  "render_dpi": 150,
+  "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "total_pages_requested": 450,
+  "pages_indexed": 450,
+  "oom_error": null,
+  "load_seconds": 45.89,
+  "index_seconds": 1001.22,
+  "total_wall_seconds": 1047.11,
+  "index_minutes": 16.69,
+  "sec_per_page": 2.225,
+  "pages_per_min": 26.97,
+  "load_vram_mb": {
+    "total_vram_mb": 4095.5,
+    "allocated_mb": 1954.05,
+    "reserved_mb": 2178.0,
+    "peak_allocated_mb": 2024.91,
+    "peak_reserved_mb": 2178.0
+  },
+  "peak_vram_mb": {
+    "total_vram_mb": 4095.5,
+    "allocated_mb": 1961.71,
+    "reserved_mb": 2094.0,
+    "peak_allocated_mb": 2717.8,
+    "peak_reserved_mb": 2926.0
+  },
+  "total_vectors": 339142,
+  "avg_vectors_per_page": 753.6,
+  "vector_dim": 128,
+  "index_disk_mb": 83.02,
+  "index_ram_mb": 82.8,
+  "per_pdf": {
+    "2024-Annual-Comprehensive-Financial-Report": {
+      "filename": "2024-Annual-Comprehensive-Financial-Report.pdf",
+      "pages_indexed": 136,
+      "index_seconds": 284.69,
+      "index_minutes": 4.74,
+      "sec_per_page": 2.093,
+      "total_vectors": 102680,
+      "avg_vectors_per_page": 755.0
+    },
+    "2025032701037": {
+      "filename": "2025032701037.pdf",
+      "pages_indexed": 71,
+      "index_seconds": 147.0,
+      "index_minutes": 2.45,
+      "sec_per_page": 2.07,
+      "total_vectors": 53605,
+      "avg_vectors_per_page": 755.0
+    },
+    "Annual-Audit-Report-2023-2024": {
+      "filename": "Annual-Audit-Report-2023-2024.pdf",
+      "pages_indexed": 21,
+      "index_seconds": 42.74,
+      "index_minutes": 0.71,
+      "sec_per_page": 2.035,
+      "total_vectors": 15687,
+      "avg_vectors_per_page": 747.0
+    },
+    "FY24_Q4_Consolidated_Financial_Statements": {
+      "filename": "FY24_Q4_Consolidated_Financial_Statements.pdf",
+      "pages_indexed": 4,
+      "index_seconds": 8.47,
+      "index_minutes": 0.14,
+      "sec_per_page": 2.118,
+      "total_vectors": 3020,
+      "avg_vectors_per_page": 755.0
+    },
+    "MSC_General_Investor_Presentation_Fiscal_2024_Q4": {
+      "filename": "MSC_General_Investor_Presentation_Fiscal_2024_Q4.pdf",
+      "pages_indexed": 35,
+      "index_seconds": 84.61,
+      "index_minutes": 1.41,
+      "sec_per_page": 2.417,
+      "total_vectors": 26425,
+      "avg_vectors_per_page": 755.0
+    },
+    "MSCI 2024 Annual Report": {
+      "filename": "MSCI 2024 Annual Report.pdf",
+      "pages_indexed": 128,
+      "index_seconds": 274.85,
+      "index_minutes": 4.58,
+      "sec_per_page": 2.147,
+      "total_vectors": 96640,
+      "avg_vectors_per_page": 755.0
+    },
+    "P1648071cc8a050af18c651fbf05a712e93": {
+      "filename": "P1648071cc8a050af18c651fbf05a712e93.pdf",
+      "pages_indexed": 55,
+      "index_seconds": 111.01,
+      "index_minutes": 1.85,
+      "sec_per_page": 2.018,
+      "total_vectors": 41085,
+      "avg_vectors_per_page": 747.0
+    }
+  }
+}

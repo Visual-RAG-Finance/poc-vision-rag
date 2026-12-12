@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Q08",
+    "category": "complex_table",
+    "pages": [
+      "MSC_General_Investor_Presentation_Fiscal_2024_Q4::p28"
+    ],
+    "vlm_seconds": 86.489,
+    "expected": "FY Ended August 31, 2024 (dollars in thousands): Net cash provided by operating activities: $410,696; Expenditures for property, plant and equipment: $(99,406); Free cash flow: $311,290; Free cash flow conversion: 122%.",
+    "vlm_answer": "NOT_COVERED"
+  },
+  {
+    "id": "Q09",
+    "category": "visual_chart",
+    "pages": [
+      "MSC_General_Investor_Presentation_Fiscal_2024_Q4::p14"
+    ],
+    "vlm_seconds": 75.857,
+    "expected": "Ordinary Dividend (grey): 41%; Share Repurchases (medium blue): 22%; Capex (dark navy): 18%; Special Dividend (green): 12%; M&A (light blue): 7%.",
+    "vlm_answer": "Ordinary Dividend: 12%\nCapex: 18%\nM&A: 22%\nShare Repurchases: 7%\nSpecial Dividend: 41%"
+  },
+  {
+    "id": "Q14",
+    "category": "scanned_page",
+    "pages": [
+      "Annual-Audit-Report-2023-2024::p4"
+    ],
+    "vlm_seconds": 67.671,
+    "expected": "As at 30 June 2024: Total Assets: 133,130,134 Rupees; Cash and Bank Balance: 36,996,605 Rupees; Restricted Funds: 72,714,296 Rupees.",
+    "vlm_answer": "Total Assets: 133,130,134\nCash and Bank Balance: 83,434,827\nRestricted Funds: 65,027,052"
+  },
+  {
+    "id": "Q21",
+    "category": "out_of_scope",
+    "pages": [
+      "FY24_Q4_Consolidated_Financial_Statements::p1"
+    ],
+    "vlm_seconds": 70.678,
+    "expected": "NOT_COVERED",
+    "vlm_answer": "NOT_COVERED"
+  }
+]

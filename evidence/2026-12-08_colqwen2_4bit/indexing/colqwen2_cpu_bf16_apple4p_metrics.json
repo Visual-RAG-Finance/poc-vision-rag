@@ -1,0 +1,46 @@
+{
+  "model_family": "colqwen2",
+  "model_id": "vidore/colqwen2-v1.0",
+  "quant": "bf16",
+  "batch_size": 1,
+  "render_dpi": 150,
+  "gpu_name": "CPU",
+  "total_pages_requested": 4,
+  "pages_indexed": 4,
+  "oom_error": null,
+  "load_seconds": 41.18,
+  "index_seconds": 551.83,
+  "index_minutes": 9.2,
+  "sec_per_page": 137.956,
+  "pages_per_min": 0.43,
+  "load_vram_mb": {
+    "total_vram_mb": 0.0,
+    "allocated_mb": 0.0,
+    "reserved_mb": 0.0,
+    "peak_allocated_mb": 0.0,
+    "peak_reserved_mb": 0.0
+  },
+  "peak_vram_mb": {
+    "total_vram_mb": 0.0,
+    "allocated_mb": 0.0,
+    "reserved_mb": 0.0,
+    "peak_allocated_mb": 0.0,
+    "peak_reserved_mb": 0.0
+  },
+  "total_vectors": 3020,
+  "avg_vectors_per_page": 755.0,
+  "vector_dim": 128,
+  "index_disk_mb": 0.74,
+  "index_ram_mb": 0.74,
+  "per_pdf": {
+    "FY24_Q4_Consolidated_Financial_Statements": {
+      "filename": "FY24_Q4_Consolidated_Financial_Statements.pdf",
+      "pages_indexed": 4,
+      "index_seconds": 551.82,
+      "index_minutes": 9.2,
+      "sec_per_page": 137.955,
+      "total_vectors": 3020,
+      "avg_vectors_per_page": 755.0
+    }
+  }
+}

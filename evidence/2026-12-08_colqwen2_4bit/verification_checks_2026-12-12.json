@@ -1,0 +1,311 @@
+{
+  "checked_at": "2026-12-12",
+  "note": "Lightweight read-only verification run on copied evidence files; no models were executed and no raw answers were modified.",
+  "file_checks": [
+    {
+      "original": "results/colqwen2_4bit_eval.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/colqwen2_4bit_eval.json",
+      "bytes": 33024,
+      "sha256": "dc8e1fe03f16378d2f0117a89a0779e4e0e1a36e04f0a73c9ad18677d5ea8a66",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "results/colqwen2_4bit_eval.csv",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/colqwen2_4bit_eval.csv",
+      "bytes": 19618,
+      "sha256": "6dc44c371702e97eb12dbcc77b8e3d0554258e3c4386a3c19cf4885c699872fe",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "data/index/colqwen2_4bit/metrics.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/indexing/colqwen2_4bit_metrics.json",
+      "bytes": 3146,
+      "sha256": "168dae2efc419c5db481e14d62ef88e10abbf41268af003dd15a3de87dcc6981",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "data/index/colqwen2_fp16_probe/metrics.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/indexing/colqwen2_fp16_probe_metrics.json",
+      "bytes": 1362,
+      "sha256": "eff40407df7070e7e73e0b0fe71494dcb559b6f70926c1973b03ecbb7f4e5df8",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "data/index/colqwen2_cpu_bf16_apple4p/metrics.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/indexing/colqwen2_cpu_bf16_apple4p_metrics.json",
+      "bytes": 1120,
+      "sha256": "275b63ada3eaf4bbe3ec3e9d42eaed36e4d932d734368aede404a6ae530817d7",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "results/step2_corpus_audit.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/step2_corpus_audit.json",
+      "bytes": 4304,
+      "sha256": "9c701192902ab9f0c197e11ea8ed5a799d3dd3a614c87e2af67d3f9ca0ba8436",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "data/pages/manifest.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/manifest_pages_150dpi.json",
+      "bytes": 175698,
+      "sha256": "a8903dfd4a95ea7d3300666e0d6609ede63d9345af2d3f6e1f09efb1b23fbd14",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "results/step4_questions_validation.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/step4_questions_validation.json",
+      "bytes": 1191,
+      "sha256": "720a2a5b6fd716ae3f92a448b0e7ee1f005e1c825ea43d1570fb58d07eaae0f0",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "results/step5_sanity_retrieval.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/step5_sanity_retrieval.json",
+      "bytes": 4800,
+      "sha256": "0b1bfc63cc4679440fec7f314ba0ab278401cd24619bf0b734e25316fc7f9796",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "results/vlm_smoke_new_dataset.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/vlm_smoke_new_dataset.json",
+      "bytes": 1524,
+      "sha256": "71042d32419d6081fcf88e920a5a7b6ff1cf14da9b321d35092e6ca88816b96b",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    },
+    {
+      "original": "data/questions.json",
+      "evidence_copy": "evidence/2026-12-08_colqwen2_4bit/supporting/questions_snapshot.json",
+      "bytes": 12852,
+      "sha256": "0c47506d080a489adb0d9e63a9b4e3633adc479ed08a93116c760c9bc56a6471",
+      "matches_original_bytes": true,
+      "valid_parse": true
+    }
+  ],
+  "all_files_valid_and_byte_identical": true,
+  "question_id_checks": {
+    "expected_count": 24,
+    "questions_json_count": 24,
+    "eval_json_count": 24,
+    "eval_csv_count": 24,
+    "missing_ids_eval_json": [],
+    "duplicate_ids_eval_json": [],
+    "missing_ids_eval_csv": [],
+    "duplicate_ids_eval_csv": [],
+    "exact_order_match_all_three": true
+  },
+  "shared_question_parity": {
+    "content_mismatches": [],
+    "expected_page_ids_order_only_diffs": [
+      {
+        "id": "Q16",
+        "questions_json": [
+          "P1648071cc8a050af18c651fbf05a712e93::p9",
+          "P1648071cc8a050af18c651fbf05a712e93::p10"
+        ],
+        "eval_json": [
+          "P1648071cc8a050af18c651fbf05a712e93::p10",
+          "P1648071cc8a050af18c651fbf05a712e93::p9"
+        ]
+      }
+    ],
+    "eval_json_vs_csv_mismatches": []
+  },
+  "page_id_and_ranking_checks": {
+    "manifest_total_pages": 450,
+    "invalid_expected_page_ids": [],
+    "invalid_top_k_page_ids": [],
+    "top_k_lengths_distribution": {
+      "5": 24
+    },
+    "rows_missing_top_1_score": [],
+    "ranks_2_to_5_scores_present_in_eval_json": false,
+    "selected_vlm_pages_explicit_field_present": false
+  },
+  "corpus_page_count_parity": {
+    "pdfs_on_disk_total": 450,
+    "matches_step2_audit": true,
+    "matches_step3_manifest": true,
+    "matches_step5_index_metrics": true
+  },
+  "recomputed_retrieval_metrics_answerable_20": {
+    "row_level_mismatches": [],
+    "hit_at_1": {
+      "recomputed": 0.9,
+      "reported_summary": 0.9,
+      "count": "18/20"
+    },
+    "hit_at_3": {
+      "recomputed": 0.95,
+      "reported_summary": 0.95,
+      "count": "19/20"
+    },
+    "hit_at_5": {
+      "recomputed": 0.95,
+      "reported_summary": 0.95,
+      "count": "19/20"
+    },
+    "avg_recall_at_k": {
+      "recomputed": 0.925,
+      "reported_summary": 0.925
+    },
+    "mrr": {
+      "recomputed": 0.925,
+      "reported_summary": 0.925
+    }
+  },
+  "recomputed_refusal_counts_separate": {
+    "out_of_scope_4": {
+      "refused_not_covered_count": 3,
+      "refused_not_covered_rate": 0.75,
+      "refused_ids": [
+        "Q21",
+        "Q22",
+        "Q23"
+      ],
+      "non_refused_ids": [
+        "Q24"
+      ],
+      "matches_reported_summary": true
+    },
+    "answerable_20": {
+      "total_not_covered_refusals": 8,
+      "false_refusals_despite_hit_at_3": 7,
+      "false_refusal_ids": [
+        "Q05",
+        "Q07",
+        "Q08",
+        "Q12",
+        "Q16",
+        "Q17",
+        "Q20"
+      ],
+      "refusals_after_retrieval_miss": 1,
+      "retrieval_miss_refusal_ids": [
+        "Q19"
+      ],
+      "substantive_non_refusal_answers_count": 12,
+      "substantive_non_refusal_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q06",
+        "Q09",
+        "Q10",
+        "Q11",
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q18"
+      ]
+    }
+  },
+  "pair_c_self_reported_manual_qa_grades_from_step06_md": {
+    "source": "docs/reports/step-06-retrieval-and-vlm-benchmark.md (Section 3.2, commit 586a910); awaiting independent review",
+    "answerable_20_strict_correct": {
+      "count": 6,
+      "rate": 0.3,
+      "ids": [
+        "Q01",
+        "Q02",
+        "Q04",
+        "Q06",
+        "Q10",
+        "Q15"
+      ]
+    },
+    "answerable_20_partial": {
+      "count": 4,
+      "rate": 0.2,
+      "ids": [
+        "Q03",
+        "Q09",
+        "Q13",
+        "Q14"
+      ]
+    },
+    "answerable_20_wrong_non_refusal": {
+      "count": 2,
+      "rate": 0.1,
+      "ids": [
+        "Q11",
+        "Q18"
+      ]
+    },
+    "answerable_20_wrong_not_covered_refusal": {
+      "count": 8,
+      "rate": 0.4,
+      "ids": [
+        "Q05",
+        "Q07",
+        "Q08",
+        "Q12",
+        "Q16",
+        "Q17",
+        "Q19",
+        "Q20"
+      ]
+    },
+    "out_of_scope_4_refused": {
+      "count": 3,
+      "rate": 0.75,
+      "ids": [
+        "Q21",
+        "Q22",
+        "Q23"
+      ]
+    },
+    "out_of_scope_4_hallucinated": {
+      "count": 1,
+      "rate": 0.25,
+      "ids": [
+        "Q24"
+      ]
+    }
+  },
+  "recomputed_latency_checks_24_questions": {
+    "sum_row_retrieval_seconds": 30.978,
+    "summary_total_retrieval_seconds": 30.98,
+    "avg_retrieval_seconds": {
+      "recomputed": 1.291,
+      "reported": 1.291
+    },
+    "min_retrieval_seconds": {
+      "recomputed": 0.697,
+      "reported": 0.697
+    },
+    "max_retrieval_seconds": {
+      "recomputed": 3.216,
+      "reported": 3.216
+    },
+    "sum_row_vlm_seconds": 451.915,
+    "summary_total_vlm_seconds": 457.41,
+    "note_vlm_wall_vs_sum": "total_vlm_seconds (457.41s) is Phase 2 loop wall time including client-side image resize/JPEG encoding (~5.50s across 24 Qs); row vlm_seconds measures HTTP request/response only (sum=451.915s).",
+    "avg_vlm_seconds": {
+      "recomputed": 18.83,
+      "reported": 18.83
+    },
+    "min_vlm_seconds": {
+      "recomputed": 9.732,
+      "reported": 9.732
+    },
+    "max_vlm_seconds": {
+      "recomputed": 94.734,
+      "reported": 94.734
+    },
+    "avg_end_to_end_seconds": {
+      "recomputed": 20.121,
+      "reported": 20.121
+    }
+  }
+}
