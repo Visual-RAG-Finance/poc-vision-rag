@@ -1,0 +1,38 @@
+{
+  "started_at": "2026-12-08T14:57:57+07:00",
+  "completed_at": "2026-12-08T14:57:57+07:00",
+  "validation_seconds": 0.019,
+  "questions_path": "data/questions.json",
+  "manifest_path": "data/pages/manifest.json",
+  "total_questions": 24,
+  "answerable_questions": 20,
+  "out_of_scope_questions": 4,
+  "counts_by_category": {
+    "calculation": 3,
+    "complex_table": 4,
+    "digital_prose": 4,
+    "out_of_scope": 4,
+    "scanned_page": 4,
+    "visual_chart": 5
+  },
+  "counts_by_doc": {
+    "2024-Annual-Comprehensive-Financial-Report": 2,
+    "2025032701037": 2,
+    "Annual-Audit-Report-2023-2024": 3,
+    "FY24_Q4_Consolidated_Financial_Statements": 2,
+    "MSCI 2024 Annual Report": 3,
+    "MSC_General_Investor_Presentation_Fiscal_2024_Q4": 6,
+    "P1648071cc8a050af18c651fbf05a712e93": 2
+  },
+  "covered_docs": [
+    "2024-Annual-Comprehensive-Financial-Report",
+    "2025032701037",
+    "Annual-Audit-Report-2023-2024",
+    "FY24_Q4_Consolidated_Financial_Statements",
+    "MSCI 2024 Annual Report",
+    "MSC_General_Investor_Presentation_Fiscal_2024_Q4",
+    "P1648071cc8a050af18c651fbf05a712e93"
+  ],
+  "uncovered_docs": [],
+  "errors": []
+}

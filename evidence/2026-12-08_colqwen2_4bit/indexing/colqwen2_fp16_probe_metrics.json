@@ -1,0 +1,49 @@
+{
+  "started_at": "2026-12-08T14:00:03+07:00",
+  "completed_at": "2026-12-08T14:07:01+07:00",
+  "model_family": "colqwen2",
+  "model_id": "vidore/colqwen2-v1.0",
+  "quant": "fp16",
+  "batch_size": 1,
+  "render_dpi": 150,
+  "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "total_pages_requested": 20,
+  "pages_indexed": 20,
+  "oom_error": null,
+  "load_seconds": 26.88,
+  "index_seconds": 390.03,
+  "total_wall_seconds": 416.91,
+  "index_minutes": 6.5,
+  "sec_per_page": 19.502,
+  "pages_per_min": 3.08,
+  "load_vram_mb": {
+    "total_vram_mb": 4095.5,
+    "allocated_mb": 4285.22,
+    "reserved_mb": 4488.0,
+    "peak_allocated_mb": 4355.76,
+    "peak_reserved_mb": 4488.0
+  },
+  "peak_vram_mb": {
+    "total_vram_mb": 4095.5,
+    "allocated_mb": 4293.53,
+    "reserved_mb": 4468.0,
+    "peak_allocated_mb": 4714.56,
+    "peak_reserved_mb": 4970.0
+  },
+  "total_vectors": 15100,
+  "avg_vectors_per_page": 755.0,
+  "vector_dim": 128,
+  "index_disk_mb": 3.7,
+  "index_ram_mb": 3.69,
+  "per_pdf": {
+    "2024-Annual-Comprehensive-Financial-Report": {
+      "filename": "2024-Annual-Comprehensive-Financial-Report.pdf",
+      "pages_indexed": 20,
+      "index_seconds": 351.42,
+      "index_minutes": 5.86,
+      "sec_per_page": 17.571,
+      "total_vectors": 15100,
+      "avg_vectors_per_page": 755.0
+    }
+  }
+}

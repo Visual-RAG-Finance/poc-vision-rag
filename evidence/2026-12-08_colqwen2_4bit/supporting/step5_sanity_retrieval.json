@@ -1,0 +1,134 @@
+[
+  {
+    "query": "Apple Inc. FY2024 total net sales and gross margin",
+    "latency_s": 1.451,
+    "top3": [
+      {
+        "rank": 1,
+        "score": 13.9914,
+        "page_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4::p25",
+        "doc_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4",
+        "filename": "MSC_General_Investor_Presentation_Fiscal_2024_Q4.pdf",
+        "page_num": 25,
+        "image_path": "data/pages/MSC_General_Investor_Presentation_Fiscal_2024_Q4/page_0025.png"
+      },
+      {
+        "rank": 2,
+        "score": 13.4025,
+        "page_id": "FY24_Q4_Consolidated_Financial_Statements::p1",
+        "doc_id": "FY24_Q4_Consolidated_Financial_Statements",
+        "filename": "FY24_Q4_Consolidated_Financial_Statements.pdf",
+        "page_num": 1,
+        "image_path": "data/pages/FY24_Q4_Consolidated_Financial_Statements/page_0001.png"
+      },
+      {
+        "rank": 3,
+        "score": 11.8647,
+        "page_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4::p24",
+        "doc_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4",
+        "filename": "MSC_General_Investor_Presentation_Fiscal_2024_Q4.pdf",
+        "page_num": 24,
+        "image_path": "data/pages/MSC_General_Investor_Presentation_Fiscal_2024_Q4/page_0024.png"
+      }
+    ]
+  },
+  {
+    "query": "BeiGene Consolidated Balance Sheets cash and total assets December 31 2024",
+    "latency_s": 0.366,
+    "top3": [
+      {
+        "rank": 1,
+        "score": 17.4761,
+        "page_id": "2025032701037::p40",
+        "doc_id": "2025032701037",
+        "filename": "2025032701037.pdf",
+        "page_num": 40,
+        "image_path": "data/pages/2025032701037/page_0040.png"
+      },
+      {
+        "rank": 2,
+        "score": 17.0069,
+        "page_id": "2025032701037::p2",
+        "doc_id": "2025032701037",
+        "filename": "2025032701037.pdf",
+        "page_num": 2,
+        "image_path": "data/pages/2025032701037/page_0002.png"
+      },
+      {
+        "rank": 3,
+        "score": 16.2236,
+        "page_id": "MSCI 2024 Annual Report::p72",
+        "doc_id": "MSCI 2024 Annual Report",
+        "filename": "MSCI 2024 Annual Report.pdf",
+        "page_num": 72,
+        "image_path": "data/pages/MSCI 2024 Annual Report/page_0072.png"
+      }
+    ]
+  },
+  {
+    "query": "MSC Clear Capital Allocation Priorities donut chart capital deployed",
+    "latency_s": 0.331,
+    "top3": [
+      {
+        "rank": 1,
+        "score": 15.9779,
+        "page_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4::p14",
+        "doc_id": "MSC_General_Investor_Presentation_Fiscal_2024_Q4",
+        "filename": "MSC_General_Investor_Presentation_Fiscal_2024_Q4.pdf",
+        "page_num": 14,
+        "image_path": "data/pages/MSC_General_Investor_Presentation_Fiscal_2024_Q4/page_0014.png"
+      },
+      {
+        "rank": 2,
+        "score": 10.5903,
+        "page_id": "MSCI 2024 Annual Report::p22",
+        "doc_id": "MSCI 2024 Annual Report",
+        "filename": "MSCI 2024 Annual Report.pdf",
+        "page_num": 22,
+        "image_path": "data/pages/MSCI 2024 Annual Report/page_0022.png"
+      },
+      {
+        "rank": 3,
+        "score": 10.1239,
+        "page_id": "2024-Annual-Comprehensive-Financial-Report::p93",
+        "doc_id": "2024-Annual-Comprehensive-Financial-Report",
+        "filename": "2024-Annual-Comprehensive-Financial-Report.pdf",
+        "page_num": 93,
+        "image_path": "data/pages/2024-Annual-Comprehensive-Financial-Report/page_0093.png"
+      }
+    ]
+  },
+  {
+    "query": "Management and Development Foundation Statement of Financial Activities Funds Utilized June 2024",
+    "latency_s": 0.29,
+    "top3": [
+      {
+        "rank": 1,
+        "score": 16.8962,
+        "page_id": "Annual-Audit-Report-2023-2024::p5",
+        "doc_id": "Annual-Audit-Report-2023-2024",
+        "filename": "Annual-Audit-Report-2023-2024.pdf",
+        "page_num": 5,
+        "image_path": "data/pages/Annual-Audit-Report-2023-2024/page_0005.png"
+      },
+      {
+        "rank": 2,
+        "score": 15.8393,
+        "page_id": "Annual-Audit-Report-2023-2024::p6",
+        "doc_id": "Annual-Audit-Report-2023-2024",
+        "filename": "Annual-Audit-Report-2023-2024.pdf",
+        "page_num": 6,
+        "image_path": "data/pages/Annual-Audit-Report-2023-2024/page_0006.png"
+      },
+      {
+        "rank": 3,
+        "score": 15.7636,
+        "page_id": "Annual-Audit-Report-2023-2024::p1",
+        "doc_id": "Annual-Audit-Report-2023-2024",
+        "filename": "Annual-Audit-Report-2023-2024.pdf",
+        "page_num": 1,
+        "image_path": "data/pages/Annual-Audit-Report-2023-2024/page_0001.png"
+      }
+    ]
+  }
+]
